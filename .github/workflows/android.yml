@@ -18,7 +18,7 @@ jobs:
           from pathlib import Path
           p = Path('app/src/main/assets/index.html')
           s = p.read_text(encoding='utf-8')
-          tags = ['<script src="admin.js"></script>', '<script src="ruqya.js"></script>']
+          tags = ['<script src="ruqya.js"></script>', '<script src="admin.js"></script>']
           for tag in tags:
               if tag not in s:
                   s = s.replace('</body>', tag + '</body>')
