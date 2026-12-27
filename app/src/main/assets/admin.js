@@ -1,0 +1,28 @@
+(()=>{
+const C={morning:'أذكار الصباح',evening:'أذكار المساء',sleep:'أذكار النوم',wake:'أذكار الاستيقاظ',quran:'أدعية من القرآن الكريم',sunnah:'أدعية من السنة النبوية',ruqyaQuran:'الرقية من القرآن الكريم',ruqyaSunnah:'الرقية من السنة النبوية'};
+const K='dhikrAdmin_v1';let D={};try{D=JSON.parse(localStorage.getItem(K)||'{}')||{}}catch(e){}
+let pin=D.pin||'',unlocked=false,cat='morning',idx=-1,over=D.overrides||{};
+Object.keys(C).forEach(k=>{if(Array.isArray(over[k])&&pages[k])pages[k][1]=over[k].map(x=>x.slice())});
+const E=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const save=()=>localStorage.setItem(K,JSON.stringify({pin,over}));
+function show(id,h){currentPage=id;window.currentPage=id;document.getElementById('home').classList.add('hidden');document.getElementById('subpage').classList.remove('hidden');document.getElementById('pageTitle').textContent='';document.getElementById('pageContent').innerHTML=h}
+function lock(){return '<div class="section-banner">إدارة المحتوى</div><div class="card"><div class="dhikr">'+(pin?'أدخل الرمز السري':'أنشئ رمزًا سريًا')+'</div><div class="source">اختر رمزًا من 4 إلى 12 رقمًا واحتفظ به</div><input id="admPin" class="field" type="password" inputmode="numeric" maxlength="12" placeholder="الرمز السري"><button class="action" onclick="admUnlock()">دخول</button><div id="admErr" class="muted"></div></div>'}
+function list(){if(!unlocked)return lock();let rows=pages[cat][1],h='<div class="section-banner">إدارة المحتوى</div><div class="card muted">أضف أو عدّل أو احذف الأذكار والأدعية، وتحفظ التغييرات على جهازك دون إنترنت</div><div class="admin-tabs">';
+Object.keys(C).forEach(k=>h+='<button class="admin-tab '+(cat===k?'active':'')+'" onclick="admCat(\''+k+'\')">'+C[k]+'</button>');
+h+='</div><button class="action" onclick="admEdit(-1)">＋ إضافة محتوى</button>';
+rows.forEach((r,i)=>{h+='<div class="admin-entry"><b>'+(i+1)+' — '+E(cat==='sunnah'?r[0]+' — '+r[1]:r[0])+'</b><div class="muted">'+E(cat==='sunnah'?r[2]:r[1]||'')+'</div><div class="admin-actions"><button class="pill" onclick="admEdit('+i+')">تعديل</button><button class="pill danger" onclick="admDel('+i+')">حذف</button></div></div>'});
+return h+'<div class="card"><button class="action" onclick="admPin()">تغيير الرمز السري</button><button class="action" onclick="admClose()">إغلاق الإدارة</button></div>'}
+function editor(){let two=['quran','ruqyaQuran','ruqyaSunnah'].includes(cat),row=idx<0?(cat==='sunnah'?['','','']:two?['','']:['','','مرة واحدة']):pages[cat][1][idx],labels=cat==='sunnah'?['عنوان الدعاء','نص الدعاء','المصدر']:two?['نص الدعاء أو الآية','المصدر']:['نص الذكر','المصدر','عدد التكرار'],h='<div class="section-banner">'+(idx<0?'إضافة محتوى':'تعديل المحتوى')+'</div><div class="card">';
+row.forEach((v,i)=>{h+='<label class="muted">'+labels[i]+'</label>';h+=(cat==='sunnah'&&i===0)||i===2?'<input class="field" id="adm'+i+'" value="'+E(v)+'">':'<textarea class="field" id="adm'+i+'" rows="'+(i===0?4:2)+'">'+E(v)+'</textarea>'});
+return h+'<button class="action" onclick="admSave()">حفظ</button><button class="action" onclick="admBack()">رجوع</button></div>'}
+window.admUnlock=()=>{let v=document.getElementById('admPin').value.trim(),e=document.getElementById('admErr');if(!/^\d{4,12}$/.test(v)){e.textContent='اكتب رمزًا من 4 إلى 12 رقمًا';return}if(pin&&v!==pin){e.textContent='الرمز غير صحيح';return}if(!pin){pin=v;save()}unlocked=true;show('admin',list())};
+window.admCat=k=>{cat=k;idx=-1;show('admin',list())};window.admEdit=i=>{idx=i;show('adminEdit',editor())};
+window.admSave=()=>{let rows=pages[cat][1],old=idx<0?[]:rows[idx],n=old.map((_,i)=>document.getElementById('adm'+i).value.trim());if(n.some(x=>!x)){alert('أكمل كل الخانات');return}if(idx<0)rows.push(n);else rows[idx]=n;over[cat]=rows.map(x=>x.slice());save();idx=-1;show('admin',list())};
+window.admDel=i=>{if(!confirm('هل تريد حذف هذا المحتوى؟'))return;pages[cat][1].splice(i,1);over[cat]=pages[cat][1].map(x=>x.slice());save();show('admin',list())};
+window.admBack=()=>show('admin',list());window.admPin=()=>{let v=prompt('الرمز الجديد من 4 إلى 12 رقمًا');if(v===null)return;if(!/^\d{4,12}$/.test(v)){alert('الرمز غير صالح');return}pin=v;save();alert('تم تغيير الرمز')};window.admClose=()=>{unlocked=false;window.openPage('settings')};
+let oldSettings=window.settingsHTML,oldOpen=window.openPage,oldBack=window.goBack;
+window.settingsHTML=()=>'<div class="setting" onclick="openPage(\'adminLock\')">إدارة المحتوى <span>›</span></div>'+oldSettings();
+window.openPage=id=>{if(id==='adminLock'){show(id,lock());return}if(id==='admin'){show(id,list());return}if(id==='adminEdit'){show(id,unlocked?editor():lock());return}oldOpen(id)};
+window.goBack=()=>{if(window.currentPage==='adminEdit'){show('admin',list());return}if(['admin','adminLock'].includes(window.currentPage)){unlocked=false;window.openPage('settings');return}oldBack()};
+let s=document.createElement('style');s.textContent='.admin-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.admin-tab{background:#f4efe4;color:var(--green);border-radius:12px;padding:11px 8px;font-weight:700}.admin-tab.active{background:var(--green);color:white}.admin-entry{background:var(--ivory);border:2px solid #e3d3b5;border-radius:13px;padding:12px;margin:9px 0}.admin-actions{display:flex;gap:8px}.admin-actions button{flex:1}.danger{background:#f7e8e5;color:#8a3328}';document.head.appendChild(s);
+})();
