@@ -10,6 +10,19 @@ jobs:
       - uses: actions/checkout@v4
       - name: Restore Android project source
         run: cat source.part* | base64 -d | tar -xz -C .
+      - name: Install offline content manager
+        run: |
+          test -f app/src/main/assets/admin.js
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('app/src/main/assets/index.html')
+          s = p.read_text(encoding='utf-8')
+          tag = '<script src="admin.js"></script>'
+          if tag not in s:
+              s = s.replace('</body>', tag + '</body>')
+          p.write_text(s, encoding='utf-8')
+          PY
+          node --check app/src/main/assets/admin.js
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
