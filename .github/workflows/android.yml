@@ -13,16 +13,19 @@ jobs:
       - name: Install offline content manager
         run: |
           test -f app/src/main/assets/admin.js
+          test -f app/src/main/assets/ruqya.js
           python3 - <<'PY'
           from pathlib import Path
           p = Path('app/src/main/assets/index.html')
           s = p.read_text(encoding='utf-8')
-          tag = '<script src="admin.js"></script>'
-          if tag not in s:
-              s = s.replace('</body>', tag + '</body>')
+          tags = ['<script src="admin.js"></script>', '<script src="ruqya.js"></script>']
+          for tag in tags:
+              if tag not in s:
+                  s = s.replace('</body>', tag + '</body>')
           p.write_text(s, encoding='utf-8')
           PY
           node --check app/src/main/assets/admin.js
+          node --check app/src/main/assets/ruqya.js
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
