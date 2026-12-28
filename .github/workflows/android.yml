@@ -54,6 +54,8 @@ jobs:
           PY
       - name: Apply approved app interface updates
         run: node scripts/apply-approved-ui.js
+      - name: Integrate approved launcher icon and splash screen
+        run: python3 scripts/apply-approved-icon.py
       - name: Install offline content manager
         run: |
           test -f app/src/main/assets/admin.js
