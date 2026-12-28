@@ -11,7 +11,7 @@ const fnPattern = /function tasbihHTML\(\)\{[^\n]*\}/;
 if (!fnPattern.test(s)) throw new Error('Expected tasbihHTML function not found; refusing unsafe patch');
 s = s.replace(fnPattern, newFn);
 
-const oldFavorite = "function addFavorite(x){if(!favorites.includes(x)){favorites.push(x);if(window.AndroidApp&&AndroidApp.logAppEvent)AndroidApp.logAppEvent('favorite_added');}persist();alert('تمت الإضافة')}";
+const oldFavorite = "function addFavorite(x){if(!favorites.includes(x)){favorites.push(x);if(window.AndroidApp&&AndroidApp.logAppEvent)AndroidApp.logAppEvent('favorite_added');}persist();alert('تمت الإضافة إلى المفضلة')}";
 const newFavorite = "function showFavoriteMessage(message){let toast=document.getElementById('favoriteToast');if(!toast){toast=document.createElement('div');toast.id='favoriteToast';toast.style.cssText='position:fixed;left:50%;bottom:28px;transform:translateX(-50%);z-index:9999;background:#315B45;color:#FFFEFA;padding:12px 20px;border-radius:24px;font-size:15px;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.18);text-align:center;max-width:90%;';document.body.appendChild(toast)}toast.textContent=message;toast.style.display='block';clearTimeout(window.favoriteToastTimer);window.favoriteToastTimer=setTimeout(()=>{toast.style.display='none'},2000)}function addFavorite(x){if(!favorites.includes(x)){favorites.push(x);if(window.AndroidApp&&AndroidApp.logAppEvent)AndroidApp.logAppEvent('favorite_added');persist();showFavoriteMessage('تمت الإضافة')}else{showFavoriteMessage('الذكر موجود بالفعل في المفضلة')}}";
 if (!s.includes(oldFavorite)) throw new Error('Expected addFavorite function not found; refusing unsafe patch');
 s = s.replace(oldFavorite, newFavorite);
