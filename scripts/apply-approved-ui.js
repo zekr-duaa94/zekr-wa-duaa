@@ -67,8 +67,8 @@ s = s.replace('.top{display:flex;justify-content:space-between;align-items:cente
 s = s.replace('.banner .eyebrow{color:var(--gold);font-size:13px;margin-bottom:7px}.banner .welcome{font-size:18px;font-weight:700;margin-bottom:9px}.verse{font-size:16px;line-height:1.9}',
 '.banner .eyebrow{color:#F4D99A;font-size:21px;font-weight:800;margin-bottom:8px;line-height:1.5}.banner .welcome{color:#F4D99A;font-size:21px;font-weight:800;margin-bottom:9px;line-height:1.65}.verse{font-size:17px;line-height:1.9;color:#FFFEFA}');
 s = s.replace('.tile .ico{width:40px;height:40px;border-radius:13px;background:var(--pale);display:grid;place-items:center}',
-'.tile .ico{width:46px;height:46px;border-radius:13px;background:var(--pale);display:grid;place-items:center}.tile .ico svg{width:38px;height:38px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}');
+'.tile .ico{width:40px;height:40px;border-radius:13px;background:var(--pale);display:grid;place-items:center}');
 
-s = s.replace('</style>', '.tiles .tile .ico svg{width:38px;height:38px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.banner .eyebrow{color:#F4D99A;font-weight:800;font-size:21px}.banner .welcome{color:#FFFEFA;font-weight:800;font-size:21px}.banner .verse{color:#F4D99A}'+ '</style>');
+s = s.replace('</style>', '.banner .eyebrow{color:#F4D99A;font-weight:800;font-size:21px}.banner .welcome{color:#FFFEFA;font-weight:800;font-size:21px}.banner .verse{color:#F4D99A}'+ '</style>');
 fs.writeFileSync(path, s, 'utf8');
 console.log('Applied approved tasbih screen design');
