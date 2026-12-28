@@ -44,5 +44,20 @@ s=s.replace("function setColor(c){selectedColor=c;document.documentElement.style
 s=s.replace("document.documentElement.style.setProperty('--green',selectedColor);document.documentElement.style.setProperty('--dhikr-size',fontSize+'px');updateFridayBanner();","document.documentElement.style.setProperty('--green',selectedColor);document.documentElement.style.setProperty('--dhikr-size',fontSize+'px');applyTheme();updateFridayBanner();");
 s=s.replace('</style>',"body[data-theme=\"dark\"]{--beige:#171E19;--ivory:#242E27;--ink:#F2EFE6;--pale:#344239;--line:#B69A78;--gold:#F4D99A}body[data-theme=\"dark\"] .card,body[data-theme=\"dark\"] .tile,body[data-theme=\"dark\"] .setting,body[data-theme=\"dark\"] .switchrow,body[data-theme=\"dark\"] .action,body[data-theme=\"dark\"] .field{background:var(--ivory);color:var(--ink)}body[data-theme=\"dark\"] .daily-card{background:var(--ivory);color:var(--ink)}body[data-theme=\"dark\"] .daily-card .dhikr{color:var(--ink)}body[data-theme=\"dark\"] .goal{background:#344239;color:#F2EFE6}body[data-theme=\"dark\"] .goal.active{background:var(--green);color:#fff}body[data-theme=\"dark\"] .pill,body[data-theme=\"dark\"] .daily-complete{background:#344239;color:#F2EFE6}body[data-theme=\"dark\"] .floating-demo{background:#242E27;color:#F2EFE6}body[data-theme=\"dark\"] .source,body[data-theme=\"dark\"] .muted{color:#C8C2B4}"+'</style>');
 s = s.replace('الإصدار 1.0.0', 'الإصدار 1.2.0');
+
+// Apply the approved home screen as one isolated implementation step.
+const favoriteTile = '<button class="tile" onclick="openPage(\'favorites\')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg></span>المفضلة</button>';
+if (!s.includes(favoriteTile)) throw new Error('Approved favorites tile not found');
+s = s.replace(favoriteTile, '');
+const oldShare = '</div><button class="share" onclick="shareApp()">↗ مشاركة التطبيق</button>';
+const newBottom = '</div><div class="bottom-actions"><button class="tile bottom-tile" onclick="openPage(\'favorites\')"><span class="ico"><svg viewBox="0 0 24 24"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/></svg></span><span>المفضلة</span></button><button class="tile bottom-tile" onclick="shareApp()"><span class="ico"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.5-4.5m-7.5 7.4 7.5 4.5"/></svg></span><span>مشاركة التطبيق</span></button></div>';
+if (!s.includes(oldShare)) throw new Error('Home share button anchor not found');
+s = s.replace(oldShare, newBottom);
+s = s.replace('أدعية من القرآن<br>الكريم','أدعية من القرآن الكريم');
+s = s.replace('أدعية من السنة<br>النبوية','أدعية من السنة النبوية');
+const homeCss = '.top{position:relative;justify-content:flex-end;min-height:42px;margin:4px 2px 16px}.top .brand{position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;direction:rtl}.top .iconbtn{margin-right:0;margin-left:0;z-index:1}.tile{border:1px solid #B69A78;text-align:center;line-height:1.55;font-size:15px;white-space:normal;overflow-wrap:normal;word-break:normal}.tile .ico{flex:none}.bottom-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}.bottom-actions .bottom-tile{margin:0;min-height:92px;width:100%}.bottom-actions .bottom-tile span:last-child{text-align:center;display:block;width:100%}@media(max-width:360px){.tile{font-size:14px;padding-left:6px;padding-right:6px}}';
+if (!s.includes('</style>')) throw new Error('style close not found');
+s = s.replace('</style>', homeCss+'</style>');
+
 fs.writeFileSync(path, s, 'utf8');
 console.log('Applied approved tasbih screen design');
