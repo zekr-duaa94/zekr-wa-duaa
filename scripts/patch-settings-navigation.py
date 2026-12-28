@@ -17,6 +17,7 @@ s, n = re.subn(pattern, lambda m: m.group(1) + gear + m.group(2), s, count=1, fl
 if n != 1:
     raise SystemExit(f'Expected one home settings button, found {n}')
 s = s.replace('.top .home-settings svg{width:31px;height:31px;fill:none;stroke:var(--green);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}', '.top .home-settings svg{width:34px;height:34px;fill:none;stroke:var(--green);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}')
+s = s.replace('.top .home-settings{width:42px;height:42px;padding:5px;display:grid;place-items:center}', '.top .home-settings{position:absolute;right:0;left:auto;width:42px;height:42px;padding:5px;display:grid;place-items:center}')
 
 # Keep a real navigation stack so every back action returns one screen.
 needle = "let currentPage='home';"
