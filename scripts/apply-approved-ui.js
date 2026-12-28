@@ -31,5 +31,7 @@ const incrementStart = s.indexOf('function incrementDhikr(id,i,target){');
 const incrementEnd = s.indexOf('\n', incrementStart);
 if (incrementStart < 0 || incrementEnd < 0) throw new Error('Daily increment hook not found');
 s = s.slice(0, incrementStart) + "function incrementDhikr(id,i,target){if(window.AndroidApp&&AndroidApp.logAppEvent)AndroidApp.logAppEvent('dhikr_counter_tap');sectionCounts[id]=sectionCounts[id]||{};let n=sectionCounts[id][i]||0;if(n<target)n++;sectionCounts[id][i]=n;const button=document.getElementById('counter-'+id+'-'+i);if(button)button.textContent=n>=target?'مكتمل ✓':n+' / '+target;const complete=document.getElementById('complete-'+id+'-'+i);if(complete){complete.textContent=n>=target?'تم الذكر ✓':'اضغط لإتمام الذكر';complete.style.background=n>=target?'#EEF1E9':'#F3EBDD';}const all=pages[id][1].every((x,j)=>{const t=x[2]==='ثلاث مرات'?3:x[2]==='سبع مرات'?7:x[2]==='مائة مرة'?100:x[2]==='ثلاث وثلاثون مرة'?33:x[2]==='أربع وثلاثون مرة'?34:1;return ((sectionCounts[id]||{})[j]||0)>=t});if(all){const modal=document.getElementById('dailyDoneModal');if(modal)modal.classList.remove('hidden');}}" + s.slice(incrementEnd);
+s = s.replace("if(tasbihGoal&&tasbihCount===tasbihGoal)alert('أحسنت، أتممت الهدف ويمكنك الاستمرار');", '');
+s = s.replace("<circle cx=\"'+(x-2).toFixed(2)+'\" cy=\"'+(y-3).toFixed(2)+'\" r=\"2\" fill=\"#F4D99A\"/>", '');
 fs.writeFileSync(path, s, 'utf8');
 console.log('Applied approved tasbih screen design');
