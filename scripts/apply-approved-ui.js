@@ -86,5 +86,29 @@ s = s.replace('<svg viewBox="0 0 24 24"><path d="M3 11V5h18v6M3 11h18v8H3zM7 19v
 s = s.replace('<svg viewBox="0 0 24 24"><path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 3v5m-7-1 3 2m11-2-3 2M3 13l3 1m15-1-3 1"/></svg>', '<svg viewBox="0 0 48 48"><path d="M5 35h38M8 35a16 16 0 0 1 32 0M24 5v10M9 14l7 5M39 14l-7 5"/></svg>');
 s = s.replace('M20 4h8l1.4 5.2a15.8 15.8 0 0 1 3.5 1.5l4.8-2.5 5.7 5.7-2.5 4.8a15.8 15.8 0 0 1 1.5 3.5L47 28v8l-5.2 1.4a15.8 15.8 0 0 1-1.5 3.5l2.5 4.8-5.7 5.7-4.8-2.5a15.8 15.8 0 0 1-3.5 1.5L28 56h-8l-1.4-5.2a15.8 15.8 0 0 1-3.5-1.5l-4.8 2.5-5.7-5.7 2.5-4.8a15.8 15.8 0 0 1-1.5-3.5L1 36v-8l5.2-1.4a15.8 15.8 0 0 1 1.5-3.5l-2.5-4.8 5.7-5.7 4.8 2.5a15.8 15.8 0 0 1 3.5-1.5z', 'M19.2 4.5h9.6l1.5 5.1a15 15 0 0 1 3.4 1.4l4.7-2.3 6.8 6.8-2.3 4.7a15 15 0 0 1 1.4 3.4l5.1 1.5v9.6l-5.1 1.5a15 15 0 0 1-1.4 3.4l2.3 4.7-6.8 6.8-4.7-2.3a15 15 0 0 1-3.4 1.4l-1.5 5.1h-9.6l-1.5-5.1a15 15 0 0 1-3.4-1.4l-4.7 2.3-6.8-6.8 2.3-4.7a15 15 0 0 1-1.4-3.4L-1 34.7v-9.6l5.1-1.5a15 15 0 0 1 1.4-3.4l-2.3-4.7L11 8.7l4.7 2.3a15 15 0 0 1 3.4-1.4z');
 
+
+s = s.replace(/<header class="top">[\s\S]*?<\/header>/,
+'<header class="top"><button class="iconbtn home-settings" onclick="openPage(\'settings\')" aria-label="الإعدادات"><svg viewBox="0 0 48 48"><path d="M20 4h8l1.6 5.1a15 15 0 0 1 3.5 1.5l4.8-2.5 5.6 5.6-2.5 4.8a15 15 0 0 1 1.5 3.5l5.1 1.6v8l-5.1 1.6a15 15 0 0 1-1.5 3.5l2.5 4.8-5.6 5.6-4.8-2.5a15 15 0 0 1-3.5 1.5L28 48h-8l-1.6-5.1a15 15 0 0 1-3.5-1.5l-4.8 2.5-5.6-5.6 2.5-4.8a15 15 0 0 1-1.5-3.5L.4 28v-8l5.1-1.6A15 15 0 0 1 7 14.9l-2.5-4.8 5.6-5.6 4.8 2.5a15 15 0 0 1 3.5-1.5z" transform="translate(3 0) scale(.88)"/><circle cx="24" cy="24" r="7.5"/></svg></button><div class="brand">ذِكْر وَدُعَاء</div><span class="top-spacer"></span></header>');
+const homeIcons = {
+morning:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="8"/><path d="M24 3v7M24 38v7M3 24h7M38 24h7M9 9l5 5M34 34l5 5M39 9l-5 5M14 34l-5 5"/></svg>',
+evening:'<svg viewBox="0 0 48 48"><path d="M36 30A18 18 0 0 1 18 5a19 19 0 1 0 18 25Z"/></svg>',
+sleep:'<svg viewBox="0 0 48 48"><path d="M5 35V17a3 3 0 0 1 3-3h7a7 7 0 0 1 7 7v3h15a6 6 0 0 1 6 6v5H5Z"/><path d="M5 27h38M10 35v5M38 35v5M9 17h6a7 7 0 0 1 7 7"/></svg>',
+wake:'<svg viewBox="0 0 48 48"><path d="M5 36h38M8 36a16 16 0 0 1 32 0M24 5v11M9 14l7 6M39 14l-7 6M4 25l6 2M44 25l-6 2"/></svg>',
+quran:'<svg viewBox="0 0 48 48"><path d="M5 8c7-3 13-2 19 3 6-5 12-6 19-3v31c-7-3-13-2-19 3-6-5-12-6-19-3z"/><path d="M24 11v28M11 17h7M11 23h7M30 17h7M30 23h7"/></svg>',
+sunnah:'<svg viewBox="0 0 48 48"><path d="M5 9c7-3 13-2 19 3 6-5 12-6 19-3v30c-7-3-13-2-19 3-6-5-12-6-19-3z"/><path d="M24 12v27"/><path d="M24 22c-4-6-10-2-7 2 2 3 7 6 7 6s5-3 7-6c3-4-3-8-7-2z"/></svg>',
+ruqya:'<svg viewBox="0 0 48 48"><path d="M24 4 41 11v11c0 10-7 17-17 22C14 39 7 32 7 22V11z"/><path d="m15 24 6 6 13-14"/></svg>',
+tasbih:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="12"/><circle cx="24" cy="24" r="3"/><path d="M24 7v5M36 12l-4 4M41 24h-5M12 12l4 4"/></svg>'
+};
+for (const [id,svg] of Object.entries(homeIcons)) {
+ const re = new RegExp('(<button class="tile" onclick="openPage\\(\\''+id+'\\'\\)"><span class="ico">)[\\s\\S]*?(<\\/span>[^<]*<\\/button>)');
+ if (re.test(s)) s=s.replace(re,'$1'+svg+'$2');
+}
+s = s.replace('.top{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 16px}.brand{font-size:23px;font-weight:700;color:var(--green)}.iconbtn{background:transparent;color:var(--green);font-size:24px;padding:5px}',
+'.top{position:relative;display:flex;justify-content:space-between;align-items:center;margin:4px 2px 16px;min-height:46px}.brand{position:absolute;left:50%;transform:translateX(-50%);font-size:24px;font-weight:800;color:var(--green);white-space:nowrap}.iconbtn{background:transparent;color:var(--green);font-size:24px;padding:5px}.top-spacer{width:42px;height:42px;display:block}.home-settings{width:42px;height:42px;display:grid;place-items:center;z-index:2}.home-settings svg{width:32px;height:32px;fill:none;stroke:var(--green);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}');
+s = s.replace('.banner .eyebrow{color:var(--gold);font-size:13px;margin-bottom:7px}.banner .welcome{font-size:18px;font-weight:700;margin-bottom:9px}.verse{font-size:16px;line-height:1.9}',
+'.banner .eyebrow{color:#F4D99A;font-size:21px;font-weight:800;margin-bottom:8px;line-height:1.5}.banner .welcome{color:#F4D99A;font-size:21px;font-weight:800;margin-bottom:9px;line-height:1.65}.verse{font-size:17px;line-height:1.9;color:#FFFEFA}');
+s = s.replace('.tile .ico{width:40px;height:40px;border-radius:13px;background:var(--pale);display:grid;place-items:center}',
+'.tile .ico{width:46px;height:46px;border-radius:13px;background:var(--pale);display:grid;place-items:center}.tile .ico svg{width:38px;height:38px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}');
+
 fs.writeFileSync(path, s, 'utf8');
 console.log('Applied approved tasbih screen design');
