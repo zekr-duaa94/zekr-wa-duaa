@@ -100,7 +100,7 @@ ruqya:'<svg viewBox="0 0 48 48"><path d="M24 4 41 11v11c0 10-7 17-17 22C14 39 7 
 tasbih:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="12"/><circle cx="24" cy="24" r="3"/><path d="M24 7v5M36 12l-4 4M41 24h-5M12 12l4 4"/></svg>'
 };
 for (const [id,svg] of Object.entries(homeIcons)) {
- const re = new RegExp('(<button class="tile" onclick="openPage\\(\\''+id+'\\'\\)"><span class="ico">)[\\s\\S]*?(<\\/span>[^<]*<\\/button>)');
+ const re = new RegExp(`(<button class="tile" onclick="openPage\\('${id}'\\)"><span class="ico">)[\\s\\S]*?(<\\/span>[^<]*<\\/button>)`);
  if (re.test(s)) s=s.replace(re,'$1'+svg+'$2');
 }
 s = s.replace('.top{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 16px}.brand{font-size:23px;font-weight:700;color:var(--green)}.iconbtn{background:transparent;color:var(--green);font-size:24px;padding:5px}',
