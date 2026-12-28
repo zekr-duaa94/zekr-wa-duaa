@@ -1,6 +1,8 @@
 from pathlib import Path
 import base64
 import xml.etree.ElementTree as ET
+from io import BytesIO
+from PIL import Image, ImageEnhance, ImageDraw, ImageFilter
 
 ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
 ROOT = Path("app/src/main")
@@ -11,6 +13,27 @@ if not image.startswith(bytes.fromhex("FFD8FF")):
     raise SystemExit("Approved icon payload is not a valid JPEG")
 if len(image) < 5000:
     raise SystemExit("Approved icon payload is unexpectedly small")
+
+# Slightly lift the existing approved artwork without changing its composition or palette.
+with Image.open(BytesIO(image)) as source:
+    artwork = source.convert("RGB")
+width, height = artwork.size
+artwork = ImageEnhance.Brightness(artwork).enhance(1.025)
+artwork = ImageEnhance.Contrast(artwork).enhance(1.025)
+artwork = ImageEnhance.Color(artwork).enhance(1.015)
+# Soft, restrained warmth behind the praying hands; deliberately not a vivid glow.
+mask = Image.new("L", (width, height), 0)
+draw = ImageDraw.Draw(mask)
+draw.ellipse((int(width * 0.34), int(height * 0.29),
+              int(width * 0.69), int(height * 0.70)), fill=42)
+mask = mask.filter(ImageFilter.GaussianBlur(max(8, int(width * 0.075))))
+warm = Image.new("RGB", (width, height), (248, 234, 202))
+lifted = Image.blend(artwork, warm, 0.14)
+artwork = Image.composite(lifted, artwork, mask)
+artwork = ImageEnhance.Sharpness(artwork).enhance(1.18)
+buffer = BytesIO()
+artwork.save(buffer, format="JPEG", quality=92, optimize=True, progressive=True)
+image = buffer.getvalue()
 
 resource_dir = ROOT / "res" / "drawable-nodpi"
 resource_dir.mkdir(parents=True, exist_ok=True)
