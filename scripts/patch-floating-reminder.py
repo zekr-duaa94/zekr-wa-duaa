@@ -59,9 +59,72 @@ s = s.replace('        handler.postDelayed(hideRunnable, 15_000L);', """        
 if 'handler.postDelayed(hideRunnable, 3_000L);' not in s or 'MotionEvent.ACTION_MOVE' not in s or 'driftRunnable' not in s:
     raise SystemExit('Floating reminder patch verification failed')
 p.write_text(s, encoding='utf-8')
-html = Path('app/src/main/assets/index.html')
+
+# Support a rotating list of reminder phrases sent as a JSON array
+s = s.replace('import android.view.MotionEvent;\\n', 'import android.view.MotionEvent;\\nimport org.json.JSONArray;\\nimport java.util.ArrayList;\\nimport java.util.Random;\\n')
+s = s.replace('    private boolean userDragging = false;\\n', '    private boolean userDragging = false;\\n    private final ArrayList<String> reminderTexts = new ArrayList<>();\\n    private int lastReminderIndex = -1;\\n    private final Random reminderRandom = new Random();\\n')
+s = s.replace('            dhikrText = prefs.getString(KEY_TEXT, dhikrText);\\n', '            dhikrText = prefs.getString(KEY_TEXT, dhikrText);\\n            loadReminderTexts(dhikrText);\\n')
+s = s.replace('            if (incoming != null && !incoming.trim().isEmpty()) dhikrText = incoming;\\n', '            if (incoming != null && !incoming.trim().isEmpty()) dhikrText = incoming;\\n            loadReminderTexts(dhikrText);\\n')
+s = s.replace('        pill.setText(dhikrText);', '        pill.setText(nextReminderText());')
+insert_methods = """
+    private void loadReminderTexts(String raw) {
+        reminderTexts.clear();
+        lastReminderIndex = -1;
+        if (raw != null) {
+            String value = raw.trim();
+            if (value.startsWith("[")) {
+                try {
+                    JSONArray array = new JSONArray(value);
+                    for (int i = 0; i < array.length(); i++) {
+                        String item = array.optString(i, "").trim();
+                        if (!item.isEmpty() && !reminderTexts.contains(item)) reminderTexts.add(item);
+                    }
+                } catch (Exception ignored) { }
+            } else if (!value.isEmpty()) {
+                reminderTexts.add(value);
+            }
+        }
+        if (reminderTexts.isEmpty()) reminderTexts.add("سُبْحَانَ اللَّهِ وَبِحَمْدِهِ");
+    }
+
+    private String nextReminderText() {
+        if (reminderTexts.isEmpty()) return dhikrText;
+        if (reminderTexts.size() == 1) return reminderTexts.get(0);
+        int next;
+        do { next = reminderRandom.nextInt(reminderTexts.size()); }
+        while (next == lastReminderIndex);
+        lastReminderIndex = next;
+        return reminderTexts.get(next);
+    }
+
+"""
+s = s.replace('    private void dismissFloatingReminder() {', insert_methods + '    private void dismissFloatingReminder() {')
+\nhtml = Path('app/src/main/assets/index.html')
 h = html.read_text(encoding='utf-8')
 h = h.replace('.floating-demo{background:#315B45;color:#fff;', '.floating-demo{background:#F3EBDD;color:#315B45;border:1px solid #B69A78;')
-h = h.replace('يظهر أعلى يمين الشاشة، ويختفي بالضغط عليه أو بعد 15 ثانية', 'يظهر فوق التطبيقات لمدة 3 ثوانٍ، ويمكن سحبه إلى المكان المناسب ليُحفظ موضعه')
+
+# Add content-mode selection and rotate through the app's already-approved content
+h = h.replace("let floatInterval=Number(saved.floatInterval||60);let floatEnabled=!!saved.floatEnabled;", "let floatInterval=Number(saved.floatInterval||60);let floatEnabled=!!saved.floatEnabled;let floatContentType=saved.floatContentType||'adhkar';")
+h = h.replace("floatInterval,floatEnabled,selectedColor", "floatInterval,floatEnabled,floatContentType,selectedColor")
+const reminderFns = `
+function floatingReminderTexts(){
+ const adhkar=['سُبْحَانَ اللَّهِ','الْحَمْدُ لِلَّهِ','لَا إِلَهَ إِلَّا اللَّهُ','اللَّهُ أَكْبَرُ','سُبْحَانَ اللَّهِ وَبِحَمْدِهِ','سُبْحَانَ اللَّهِ الْعَظِيمِ','أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ','لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ','اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى نَبِيِّنَا مُحَمَّدٍ','لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ','سُبْحَانَ اللَّهِ وَبِحَمْدِهِ، سُبْحَانَ اللَّهِ الْعَظِيمِ'];
+ const duas=[];
+ if(typeof pages!=='undefined'){
+  if(Array.isArray(pages.quran&&pages.quran[1])) pages.quran[1].forEach(x=>{if(Array.isArray(x)&&x[0])duas.push(String(x[0]))});
+  if(Array.isArray(pages.sunnah&&pages.sunnah[1])) pages.sunnah[1].forEach(x=>{if(Array.isArray(x)&&x[1])duas.push(String(x[1]))});
+ }
+ const unique=[...new Set(duas)];
+ if(floatContentType==='dua')return unique.length?unique:adhkar;
+ if(floatContentType==='both')return [...new Set(adhkar.concat(unique))];
+ return adhkar;
+}
+function setFloatContentType(type){floatContentType=type;persist();syncFloating();openPage('float')}
+`;
+h = h.replace('function syncFloating(){', reminderFns + '\\nfunction syncFloating(){')
+h = h.replace("AndroidApp.startFloatingReminder(selectedDhikr||'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',floatInterval)", "AndroidApp.startFloatingReminder(JSON.stringify(floatingReminderTexts()),floatInterval)")
+h = h.replace("AndroidApp.startFloatingReminder(selectedDhikr||'سُبْحَانَ اللَّهِ وَبِحَمْدِهِ',floatInterval)", "AndroidApp.startFloatingReminder(JSON.stringify(floatingReminderTexts()),floatInterval)")
+h = h.replace('<div class="switchrow"><span>تفعيل التذكير العائم</span>', '<div class="card"><b>نوع المحتوى</b><div class="goals" style="flex-wrap:wrap;margin-top:12px"><button class="goal ${floatContentType===\'adhkar\'?\'active\':\'\'}" onclick="setFloatContentType(\'adhkar\')">أذكار فقط</button><button class="goal ${floatContentType===\'dua\'?\'active\':\'\'}" onclick="setFloatContentType(\'dua\')">أدعية فقط</button><button class="goal ${floatContentType===\'both\'?\'active\':\'\'}" onclick="setFloatContentType(\'both\')">الاثنان</button></div></div><div class="switchrow"><span>تفعيل التذكير العائم</span>')
+\nh = h.replace('يظهر أعلى يمين الشاشة، ويختفي بالضغط عليه أو بعد 15 ثانية', 'يظهر فوق التطبيقات لمدة 3 ثوانٍ، ويمكن سحبه إلى المكان المناسب ليُحفظ موضعه')
 html.write_text(h, encoding='utf-8')
 print('Floating reminder patch applied')
