@@ -2,42 +2,34 @@ from pathlib import Path
 import base64
 import xml.etree.ElementTree as ET
 from io import BytesIO
-from PIL import Image, ImageEnhance, ImageDraw, ImageFilter
+from PIL import Image, ImageEnhance
 
 ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
 ROOT = Path("app/src/main")
 encoded_path = Path("scripts/approved-icon.jpg.b64")
 encoded = encoded_path.read_text(encoding="ascii").strip()
-image = base64.b64decode(encoded, validate=True)
-if not image.startswith(bytes.fromhex("FFD8FF")):
+source_bytes = base64.b64decode(encoded, validate=True)
+if not source_bytes.startswith(bytes.fromhex("FFD8FF")):
     raise SystemExit("Approved icon payload is not a valid JPEG")
-if len(image) < 5000:
+if len(source_bytes) < 5000:
     raise SystemExit("Approved icon payload is unexpectedly small")
 
-# Slightly lift the existing approved artwork without changing its composition or palette.
-with Image.open(BytesIO(image)) as source:
+# Preserve the approved artwork. Calm the green slightly, remove the added
+# center glow completely, and improve edge clarity without changing layout.
+with Image.open(BytesIO(source_bytes)) as source:
     artwork = source.convert("RGB")
-width, height = artwork.size
-artwork = ImageEnhance.Brightness(artwork).enhance(1.025)
-artwork = ImageEnhance.Contrast(artwork).enhance(1.025)
-artwork = ImageEnhance.Color(artwork).enhance(1.015)
-# Soft, restrained warmth behind the praying hands; deliberately not a vivid glow.
-mask = Image.new("L", (width, height), 0)
-draw = ImageDraw.Draw(mask)
-draw.ellipse((int(width * 0.34), int(height * 0.29),
-              int(width * 0.69), int(height * 0.70)), fill=42)
-mask = mask.filter(ImageFilter.GaussianBlur(max(8, int(width * 0.075))))
-warm = Image.new("RGB", (width, height), (248, 234, 202))
-lifted = Image.blend(artwork, warm, 0.14)
-artwork = Image.composite(lifted, artwork, mask)
-artwork = ImageEnhance.Sharpness(artwork).enhance(1.18)
-buffer = BytesIO()
-artwork.save(buffer, format="JPEG", quality=92, optimize=True, progressive=True)
-image = buffer.getvalue()
+artwork = ImageEnhance.Color(artwork).enhance(0.90)
+artwork = ImageEnhance.Contrast(artwork).enhance(1.035)
+artwork = ImageEnhance.Brightness(artwork).enhance(0.995)
+artwork = ImageEnhance.Sharpness(artwork).enhance(1.35)
 
 resource_dir = ROOT / "res" / "drawable-nodpi"
 resource_dir.mkdir(parents=True, exist_ok=True)
-(resource_dir / "dhikr_app_icon.jpg").write_bytes(image)
+icon_path = resource_dir / "dhikr_app_icon.png"
+artwork.save(icon_path, format="PNG", optimize=True)
+old_jpg = resource_dir / "dhikr_app_icon.jpg"
+if old_jpg.exists():
+    old_jpg.unlink()
 
 drawable_dir = ROOT / "res" / "drawable"
 drawable_dir.mkdir(parents=True, exist_ok=True)
@@ -72,4 +64,4 @@ if existing is None:
 existing.text = "@drawable/dhikr_splash_background"
 styles_tree.write(styles_path, encoding="utf-8", xml_declaration=True)
 
-print(f"Integrated approved icon ({len(image)} bytes), launcher icon, and green splash background.")
+print(f"Integrated calm, sharpened approved icon as lossless PNG ({icon_path.stat().st_size} bytes); no center glow is applied.")
