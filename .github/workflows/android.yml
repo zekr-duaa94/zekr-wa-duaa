@@ -70,6 +70,27 @@ jobs:
           PY
           node --check app/src/main/assets/admin.js
           node --check app/src/main/assets/ruqya.js
+
+      - name: Export restored app source for implementation review
+        run: |
+          mkdir -p source-review
+          cp app/src/main/assets/index.html source-review/index.html
+          cp app/src/main/assets/admin.js source-review/admin.js
+          cp app/src/main/assets/ruqya.js source-review/ruqya.js
+          python3 - <<'PY'
+          from pathlib import Path
+          import json
+          root = Path('app/src/main/assets')
+          files = [root/'index.html', root/'admin.js', root/'ruqya.js']
+          report = []
+          for p in files:
+              if p.exists():
+                  content = p.read_text(encoding='utf-8', errors='replace')
+                  report.append('\\n===== ' + str(p) + ' (' + str(len(content)) + ' chars) =====\\n')
+                  report.append(content)
+          Path('source-review/source-review.txt').write_text(''.join(report), encoding='utf-8')
+          print('Exported app source review: ' + ', '.join(str(p) for p in files))
+          PY
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -103,4 +124,4 @@ jobs:
           name: dhikr-wa-duaa-debug-apk
           path: |
             app/build/outputs/apk/debug/app-debug.apk
-            reminder-diagnostic.txt
+            reminder-diagnostic.txt\n            source-review/
