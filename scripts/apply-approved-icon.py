@@ -2,6 +2,7 @@ from pathlib import Path
 import base64
 import xml.etree.ElementTree as ET
 
+ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
 ROOT = Path("app/src/main")
 encoded_path = Path("scripts/approved-icon.jpg.b64")
 encoded = encoded_path.read_text(encoding="ascii").strip()
@@ -21,9 +22,7 @@ drawable_dir.mkdir(parents=True, exist_ok=True)
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="#315B45" />
     <item android:width="220dp" android:height="220dp" android:gravity="center">
-        <bitmap
-            android:src="@drawable/dhikr_app_icon"
-            android:gravity="fill" />
+        <bitmap android:src="@drawable/dhikr_app_icon" android:gravity="fill" />
     </item>
 </layer-list>
 """, encoding="utf-8")
@@ -44,10 +43,9 @@ styles_tree = ET.parse(styles_path)
 style = styles_tree.getroot().find("./style[@name='AppTheme']")
 if style is None:
     raise SystemExit("AppTheme not found")
-item_name = "{http://schemas.android.com/apk/res/android}name"
-existing = next((x for x in style.findall("item") if x.get(item_name) == "android:windowBackground"), None)
+existing = next((x for x in style.findall("item") if x.get("name") == "android:windowBackground"), None)
 if existing is None:
-    existing = ET.SubElement(style, "item", {item_name: "android:windowBackground"})
+    existing = ET.SubElement(style, "item", {"name": "android:windowBackground"})
 existing.text = "@drawable/dhikr_splash_background"
 styles_tree.write(styles_path, encoding="utf-8", xml_declaration=True)
 
