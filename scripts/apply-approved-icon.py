@@ -20,7 +20,7 @@ drawable_dir = ROOT / "res" / "drawable"
 drawable_dir.mkdir(parents=True, exist_ok=True)
 (drawable_dir / "dhikr_splash_background.xml").write_text("""<?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="#315B45" />
+    <item><shape android:shape="rectangle"><solid android:color="#315B45" /></shape></item>
     <item android:width="220dp" android:height="220dp" android:gravity="center">
         <bitmap android:src="@drawable/dhikr_app_icon" android:gravity="fill" />
     </item>
