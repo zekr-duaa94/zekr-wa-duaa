@@ -10,6 +10,21 @@ jobs:
       - uses: actions/checkout@v4
       - name: Restore Android project source
         run: cat source.part* | base64 -d | tar -xz -C .
+      - name: Inspect Android bridge for reminder integration
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for p in Path('app/src/main').rglob('*'):
+              if p.suffix in ('.java', '.kt'):
+                  t=p.read_text(encoding='utf-8', errors='replace')
+                  if any(k in t for k in ('class MainActivity', 'addJavascriptInterface', 'class FloatingReminderService')):
+                      print('--- SOURCE:', p, '---')
+                      lines=t.splitlines()
+                      for i,line in enumerate(lines):
+                          if any(k in line for k in ('class MainActivity', 'addJavascriptInterface', 'class FloatingReminderService', 'class ReminderReceiver', 'class BootReceiver', 'JavascriptInterface')):
+                              a=max(0,i-4); b=min(len(lines),i+12)
+                              print('\\n'.join(f'{j+1}: {lines[j]}' for j in range(a,b)))
+          PY
       - name: Apply approved app interface updates
         run: node scripts/apply-approved-ui.js
       - name: Install offline content manager
