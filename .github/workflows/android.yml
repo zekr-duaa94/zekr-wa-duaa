@@ -54,6 +54,8 @@ jobs:
           PY
       - name: Apply approved app interface updates
         run: node scripts/apply-approved-ui.js
+      - name: Prepare subtle icon lighting adjustment
+        run: python3 -m pip install --quiet pillow
       - name: Integrate approved launcher icon and splash screen
         run: python3 scripts/apply-approved-icon.py
       - name: Install offline content manager
@@ -72,6 +74,8 @@ jobs:
           PY
           node --check app/src/main/assets/admin.js
           node --check app/src/main/assets/ruqya.js
+      - name: Fix settings gear and back navigation
+        run: python3 scripts/patch-settings-navigation.py
 
       - name: Export restored app source for implementation review
         run: |
