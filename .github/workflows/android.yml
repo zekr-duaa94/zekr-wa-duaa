@@ -124,4 +124,5 @@ jobs:
           name: dhikr-wa-duaa-debug-apk
           path: |
             app/build/outputs/apk/debug/app-debug.apk
-            reminder-diagnostic.txt\n            source-review/
+            reminder-diagnostic.txt
+            source-review/
