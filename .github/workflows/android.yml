@@ -10,6 +10,56 @@ jobs:
       - uses: actions/checkout@v4
       - name: Restore Android project source
         run: cat source.part* | base64 -d | tar -xz -C .
+      - name: Apply floating reminder behavior updates
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('app/src/main/java/com/dhikr/waduaa/FloatingReminderService.java')
+          s = p.read_text(encoding='utf-8')
+          s = s.replace('import android.view.Gravity;\n', 'import android.view.Gravity;\nimport android.view.MotionEvent;\n')
+          s = s.replace('    private long intervalMs = 60L * 60L * 1000L;\n', '    private long intervalMs = 60L * 60L * 1000L;\n    private int savedX = 8;\n    private int savedY = 72;\n')
+          s = s.replace('            intervalMs = Math.max(15, prefs.getInt(KEY_INTERVAL, 60)) * 60L * 1000L;\n', '            intervalMs = Math.max(15, prefs.getInt(KEY_INTERVAL, 60)) * 60L * 1000L;\n            savedX = prefs.getInt("position_x", 8); savedY = prefs.getInt("position_y", 72);\n')
+          s = s.replace('            intervalMs = Math.max(15, minutes) * 60L * 1000L;\n', '            intervalMs = Math.max(15, minutes) * 60L * 1000L;\n            android.content.SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);\n            savedX = prefs.getInt("position_x", 8); savedY = prefs.getInt("position_y", 72);\n')
+          s = s.replace('        pill.setTextColor(Color.WHITE);', '        pill.setTextColor(Color.rgb(49, 91, 69));')
+          s = s.replace('        background.setColor(Color.rgb(49, 91, 69));', '        background.setColor(Color.rgb(243, 235, 221));\n        background.setStroke(dp(1), Color.rgb(182, 154, 120));')
+          s = s.replace('        pill.setOnClickListener(v -> dismissFloatingReminder());\n', '')
+          s = s.replace('        params.gravity = Gravity.TOP | Gravity.RIGHT;\n        params.x = dp(8);\n        params.y = dp(72);', '        params.gravity = Gravity.TOP | Gravity.RIGHT;\n        params.x = dp(savedX);\n        params.y = dp(savedY);')
+          s = s.replace('        floatingView = pill;\n        try { windowManager.addView(floatingView, params); }', '''        floatingView = pill;
+                  pill.setOnTouchListener(new View.OnTouchListener() {
+                      private float downRawX, downRawY;
+                      private int startX, startY;
+                      @Override public boolean onTouch(View v, MotionEvent event) {
+                          if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                              downRawX = event.getRawX(); downRawY = event.getRawY();
+                              startX = params.x; startY = params.y; return true;
+                          }
+                          if (event.getAction() == MotionEvent.ACTION_MOVE) {
+                              params.x = Math.max(0, startX - (int)(event.getRawX() - downRawX));
+                              params.y = Math.max(0, startY + (int)(event.getRawY() - downRawY));
+                              try { windowManager.updateViewLayout(pill, params); } catch (Exception ignored) { }
+                              return true;
+                          }
+                          if (event.getAction() == MotionEvent.ACTION_UP) {
+                              savedX = params.x; savedY = params.y;
+                              getSharedPreferences(PREFS, MODE_PRIVATE).edit()
+                                  .putInt("position_x", savedX).putInt("position_y", savedY).apply();
+                              return true;
+                          }
+                          return true;
+                      }
+                  });
+        try { windowManager.addView(floatingView, params); }''')
+          s = s.replace('        handler.postDelayed(hideRunnable, 15_000L);', '        handler.postDelayed(hideRunnable, 3_000L);')
+          if 'handler.postDelayed(hideRunnable, 3_000L);' not in s or 'MotionEvent.ACTION_MOVE' not in s:
+              raise SystemExit('Floating reminder patch verification failed')
+          p.write_text(s, encoding='utf-8')
+          html = Path('app/src/main/assets/index.html')
+          h = html.read_text(encoding='utf-8')
+          h = h.replace('.floating-demo{background:#315B45;color:#fff;', '.floating-demo{background:#F3EBDD;color:#315B45;border:1px solid #B69A78;')
+          h = h.replace('يظهر أعلى يمين الشاشة، ويختفي بالضغط عليه أو بعد 15 ثانية', 'يظهر فوق التطبيقات لمدة 3 ثوانٍ، ويمكن سحبه إلى المكان المناسب ليُحفظ موضعه')
+          html.write_text(h, encoding='utf-8')
+          print('Floating reminder: 3-second display, beige/green pill, drag-to-move and saved position applied')
+          PY
       - name: Inspect Android bridge and reminder implementation
         run: |
           python3 - <<'PY'
