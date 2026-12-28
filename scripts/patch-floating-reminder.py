@@ -16,7 +16,7 @@ replacement = """        floatingView = pill;
             private int startX, startY;
             @Override public boolean onTouch(View v, MotionEvent event) {
                 if (event.getAction() == MotionEvent.ACTION_DOWN) {
-                    downRawX = event.getRawX(); downRawY = event.getRawY();
+                    userDragging = true;\n                    downRawX = event.getRawX(); downRawY = event.getRawY();
                     startX = params.x; startY = params.y; return true;
                 }
                 if (event.getAction() == MotionEvent.ACTION_MOVE) {
@@ -26,7 +26,7 @@ replacement = """        floatingView = pill;
                     return true;
                 }
                 if (event.getAction() == MotionEvent.ACTION_UP) {
-                    savedX = params.x; savedY = params.y;
+                    userDragging = false;\n                    savedX = params.x; savedY = params.y;
                     getSharedPreferences(PREFS, MODE_PRIVATE).edit()
                         .putInt("position_x", savedX).putInt("position_y", savedY).apply();
                     return true;
@@ -38,7 +38,7 @@ replacement = """        floatingView = pill;
 if needle not in s: raise SystemExit('Could not locate overlay attachment point')
 s = s.replace(needle, replacement)
 s = s.replace('        handler.postDelayed(hideRunnable, 15_000L);', '        handler.postDelayed(hideRunnable, 3_000L);')
-if 'handler.postDelayed(hideRunnable, 3_000L);' not in s or 'MotionEvent.ACTION_MOVE' not in s:
+if 'handler.postDelayed(hideRunnable, 3_000L);' not in s or 'MotionEvent.ACTION_MOVE' not in s or 'driftRunnable' not in s:
     raise SystemExit('Floating reminder patch verification failed')
 p.write_text(s, encoding='utf-8')
 html = Path('app/src/main/assets/index.html')
