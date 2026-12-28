@@ -59,5 +59,27 @@ const homeCss = '.top{position:relative;justify-content:flex-end;min-height:42px
 if (!s.includes('</style>')) throw new Error('style close not found');
 s = s.replace('</style>', homeCss+'</style>');
 
+
+// Restore the approved illustrated home icon set and banner typography.
+const iconReplacements = [
+  ['<svg viewBox="24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>', '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="8"/><path d="M24 3v7M24 38v7M3 24h7M38 24h7M9.2 9.2l5 5M33.8 33.8l5 5M38.8 9.2l-5 5M14.2 33.8l-5 5" /></svg>'],
+  ['<svg viewBox="24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>', '<svg viewBox="0 0 48 48"><path d="M34.5 29.5A18 18 0 0 1 18.4 5.2 18.5 18.5 0 1 0 34.5 29.5Z"/></svg>'],
+  ['<svg viewBox="24 24"><path d="M3 11V5h18v6M3 11h18v8H3zM7 19v2m10-2v2M6 8h.01"/></svg>', '<svg viewBox="0 0 48 48"><path d="M4 27V17a3 3 0 0 1 3-3h7a6 6 0 0 1 6 6v2h18a6 6 0 0 1 6 6v7H4z"/><path d="M4 27h40M9 35v5M39 35v5M8 17h7a5 5 0 0 1 5 5"/></svg>'],
+  ['<svg viewBox="24 24"><path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 3v5m-7-1 3 2m11-2-3 2M3 13l3 1m15-1-3 1"/></svg>', '<svg viewBox="0 0 48 48"><path d="M5 35h38M8 35a16 16 0 0 1 32 0M24 5v10M9 14l7 5M39 14l-7 5"/></svg>'],
+  ['<svg viewBox="24 24"><path d="M5 3h11l3 3v15H5zM16 3v4h4M8 11h8M8 15h8M8 18h5"/></svg>', '<svg viewBox="0 0 48 48"><path d="M6 8c7-3 13-2 18 3 5-5 11-6 18-3v31c-7-3-13-2-18 3-5-5-11-6-18-3z"/><path d="M24 11v28M12 16h7M12 22h7M29 16h7M29 22h7"/></svg>'],
+  ['<svg viewBox="24 24"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/><path d="M8.5 12.5h7"/></svg>', '<svg viewBox="0 0 48 48"><path d="M5 9c7-3 13-2 19 3 6-5 12-6 19-3v30c-7-3-13-2-19 3-6-5-12-6-19-3z"/><path d="M24 12v27"/><path d="M24 23c-4-6-10-2-7 2 2 3 7 6 7 6s5-3 7-6c3-4-3-8-7-2z"/></svg>'],
+  ['<svg viewBox="24 24"><path d="M12 2.8 20 6v5.2c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg>', '<svg viewBox="0 0 48 48"><path d="M24 4 41 11v11c0 10-7 17-17 22C14 39 7 32 7 22V11z"/><path d="m15 24 6 6 13-14"/></svg>']
+];
+for (const [from,to] of iconReplacements) {
+  const normalized = from.replace('viewBox="24 24"','viewBox="0 0 24 24"');
+  if (s.includes(normalized)) s = s.replace(normalized,to);
+}
+s = s.replace('<div class="brand">ذِكر ودعاء</div><button class="iconbtn" onclick="openPage(\'settings\')" aria-label="الإعدادات">⚙</button>',
+'<div class="brand">ذِكْر وَدُعَاء</div><button class="iconbtn home-settings" onclick="openPage(\'settings\')" aria-label="الإعدادات"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 4h8l1.4 5.2a15.8 15.8 0 0 1 3.5 1.5l4.8-2.5 5.7 5.7-2.5 4.8a15.8 15.8 0 0 1 1.5 3.5L47 28v8l-5.2 1.4a15.8 15.8 0 0 1-1.5 3.5l2.5 4.8-5.7 5.7-4.8-2.5a15.8 15.8 0 0 1-3.5 1.5L28 56h-8l-1.4-5.2a15.8 15.8 0 0 1-3.5-1.5l-4.8 2.5-5.7-5.7 2.5-4.8a15.8 15.8 0 0 1-1.5-3.5L1 36v-8l5.2-1.4a15.8 15.8 0 0 1 1.5-3.5l-2.5-4.8 5.7-5.7 4.8 2.5a15.8 15.8 0 0 1 3.5-1.5z" transform="translate(0 -6) scale(.92)"/><circle cx="24" cy="24" r="8"/></svg></button>');
+s = s.replace('.banner .eyebrow{color:var(--gold);font-size:13px;margin-bottom:7px}', '.banner .eyebrow{color:#F4D99A;font-size:21px;font-weight:700;margin-bottom:8px;line-height:1.5}');
+s = s.replace('.banner .welcome{font-size:18px;font-weight:700;margin-bottom:9px}', '.banner .welcome{font-size:21px;font-weight:700;color:#F4D99A;margin-bottom:9px;line-height:1.65}');
+s = s.replace('.verse{font-size:16px;line-height:1.9}', '.verse{font-size:17px;line-height:1.9;color:#FFFEFA}');
+s = s.replace('.top .iconbtn{margin-right:0;margin-left:0;z-index:1}', '.top .iconbtn{margin-right:0;margin-left:0;z-index:1}.top .home-settings{width:42px;height:42px;padding:5px;display:grid;place-items:center}.top .home-settings svg{width:31px;height:31px;fill:none;stroke:var(--green);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.brand{font-size:24px;letter-spacing:0}');
+
 fs.writeFileSync(path, s, 'utf8');
 console.log('Applied approved tasbih screen design');
