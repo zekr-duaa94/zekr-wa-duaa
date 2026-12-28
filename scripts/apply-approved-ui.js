@@ -16,5 +16,12 @@ const newFavorite = "function showFavoriteMessage(message){let toast=document.ge
 if (!s.includes(oldFavorite)) throw new Error('Expected addFavorite function not found; refusing unsafe patch');
 s = s.replace(oldFavorite, newFavorite);
 
+
+// Keep the approved tasbih control quiet at the goal and remove decorative bead dots.
+s = s.replace(/if\\(tasbihGoal&&tasbihCount===tasbihGoal\\)alert\\('أحسنت، أتممت الهدف ويمكنك الاستمرار'\\);/, '');
+s = s.replace(/const goalCount=document.getElementById\\('goalCount'\\);if\\(goalCount&&tasbihGoal\\)goalCount.textContent=Math.min\\(tasbihCount,tasbihGoal\\);const progress=document.getElementById\\('goalProgress'\\);if\\(progress&&tasbihGoal\\)progress.style.width=Math.min\\(100,tasbihCount\\/tasbihGoal\\*100\\)\\+'%';/, '');
+s = s.replace(/const goalCount=document.getElementById\\('goalCount'\\);if\\(goalCount\\)goalCount.textContent='0';const progress=document.getElementById\\('goalProgress'\\);if\\(progress\\)progress.style.width='0%';/, '');
+s = s.replace(/<circle cx="'+\\(x-2\\)\\.toFixed\\(2\\)\\+' cy="'+\\(y-3\\)\\.toFixed\\(2\\)\\+' r="2" fill="#F4D99A"\\/>/, '');
+
 fs.writeFileSync(path, s, 'utf8');
 console.log('Applied approved tasbih screen design');
