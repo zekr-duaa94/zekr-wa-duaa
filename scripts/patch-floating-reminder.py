@@ -37,7 +37,25 @@ replacement = """        floatingView = pill;
         try { windowManager.addView(floatingView, params); }"""
 if needle not in s: raise SystemExit('Could not locate overlay attachment point')
 s = s.replace(needle, replacement)
-s = s.replace('        handler.postDelayed(hideRunnable, 15_000L);', '        handler.postDelayed(hideRunnable, 3_000L);')
+s = s.replace('        handler.postDelayed(hideRunnable, 15_000L);', """        driftRunnable = new Runnable() {
+            @Override public void run() {
+                if (floatingView == null) return;
+                if (!userDragging) {
+                    int maxX = Math.max(0, getResources().getDisplayMetrics().widthPixels - params.width);
+                    int maxY = Math.max(dp(24), getResources().getDisplayMetrics().heightPixels - dp(120));
+                    params.x += dp(3) * driftDx;
+                    params.y += dp(3) * driftDy;
+                    if (params.x <= 0 || params.x >= maxX) driftDx *= -1;
+                    if (params.y <= dp(24) || params.y >= maxY) driftDy *= -1;
+                    params.x = Math.max(0, Math.min(maxX, params.x));
+                    params.y = Math.max(dp(24), Math.min(maxY, params.y));
+                    try { windowManager.updateViewLayout(floatingView, params); } catch (Exception ignored) { }
+                }
+                handler.postDelayed(this, 250L);
+            }
+        };
+        handler.postDelayed(driftRunnable, 250L);
+        handler.postDelayed(hideRunnable, 3_000L);""")
 if 'handler.postDelayed(hideRunnable, 3_000L);' not in s or 'MotionEvent.ACTION_MOVE' not in s or 'driftRunnable' not in s:
     raise SystemExit('Floating reminder patch verification failed')
 p.write_text(s, encoding='utf-8')
