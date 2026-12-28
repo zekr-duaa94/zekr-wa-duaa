@@ -81,5 +81,10 @@ s = s.replace('.banner .welcome{font-size:18px;font-weight:700;margin-bottom:9px
 s = s.replace('.verse{font-size:16px;line-height:1.9}', '.verse{font-size:17px;line-height:1.9;color:#FFFEFA}');
 s = s.replace('.top .iconbtn{margin-right:0;margin-left:0;z-index:1}', '.top .iconbtn{margin-right:0;margin-left:0;z-index:1}.top .home-settings{width:42px;height:42px;padding:5px;display:grid;place-items:center}.top .home-settings svg{width:31px;height:31px;fill:none;stroke:var(--green);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.brand{font-size:24px;letter-spacing:0}');
 
+
+s = s.replace('<svg viewBox="0 0 24 24"><path d="M3 11V5h18v6M3 11h18v8H3zM7 19v2m10-2v2M6 8h.01"/></svg>', '<svg viewBox="0 0 48 48"><path d="M4 28V17a3 3 0 0 1 3-3h7a6 6 0 0 1 6 6v3h18a6 6 0 0 1 6 6v7H4z"/><path d="M4 28h40M9 36v5M39 36v5M8 17h7a5 5 0 0 1 5 5"/></svg>');
+s = s.replace('<svg viewBox="0 0 24 24"><path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 3v5m-7-1 3 2m11-2-3 2M3 13l3 1m15-1-3 1"/></svg>', '<svg viewBox="0 0 48 48"><path d="M5 35h38M8 35a16 16 0 0 1 32 0M24 5v10M9 14l7 5M39 14l-7 5"/></svg>');
+s = s.replace('M20 4h8l1.4 5.2a15.8 15.8 0 0 1 3.5 1.5l4.8-2.5 5.7 5.7-2.5 4.8a15.8 15.8 0 0 1 1.5 3.5L47 28v8l-5.2 1.4a15.8 15.8 0 0 1-1.5 3.5l2.5 4.8-5.7 5.7-4.8-2.5a15.8 15.8 0 0 1-3.5 1.5L28 56h-8l-1.4-5.2a15.8 15.8 0 0 1-3.5-1.5l-4.8 2.5-5.7-5.7 2.5-4.8a15.8 15.8 0 0 1-1.5-3.5L1 36v-8l5.2-1.4a15.8 15.8 0 0 1 1.5-3.5l-2.5-4.8 5.7-5.7 4.8 2.5a15.8 15.8 0 0 1 3.5-1.5z', 'M19.2 4.5h9.6l1.5 5.1a15 15 0 0 1 3.4 1.4l4.7-2.3 6.8 6.8-2.3 4.7a15 15 0 0 1 1.4 3.4l5.1 1.5v9.6l-5.1 1.5a15 15 0 0 1-1.4 3.4l2.3 4.7-6.8 6.8-4.7-2.3a15 15 0 0 1-3.4 1.4l-1.5 5.1h-9.6l-1.5-5.1a15 15 0 0 1-3.4-1.4l-4.7 2.3-6.8-6.8 2.3-4.7a15 15 0 0 1-1.4-3.4L-1 34.7v-9.6l5.1-1.5a15 15 0 0 1 1.4-3.4l-2.3-4.7L11 8.7l4.7 2.3a15 15 0 0 1 3.4-1.4z');
+
 fs.writeFileSync(path, s, 'utf8');
 console.log('Applied approved tasbih screen design');
