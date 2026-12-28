@@ -194,4 +194,76 @@ h = h.replace(
     'يظهر فوق التطبيقات لمدة 3 ثوانٍ، ويمكن سحبه إلى المكان المناسب ليُحفظ موضعه'
 )
 html.write_text(h, encoding='utf-8')
+
+
+# Add configurable overlay duration and use the existing vibration preference
+svc = Path('app/src/main/java/com/dhikr/waduaa/FloatingReminderService.java')
+t = svc.read_text(encoding='utf-8')
+t = t.replace('    public static final String EXTRA_INTERVAL = "interval_minutes";\n',
+              '    public static final String EXTRA_INTERVAL = "interval_minutes";\n    public static final String EXTRA_DURATION = "duration_seconds";\n    public static final String KEY_DURATION = "duration";\n')
+t = t.replace('    private final Random reminderRandom = new Random();\n',
+              '    private final Random reminderRandom = new Random();\n    private long displayDurationMs = 3_000L;\n')
+t = t.replace('            intervalMs = Math.max(15, prefs.getInt(KEY_INTERVAL, 60)) * 60L * 1000L;\n',
+              '            intervalMs = Math.max(15, prefs.getInt(KEY_INTERVAL, 60)) * 60L * 1000L;\n            displayDurationMs = Math.max(3, Math.min(10, prefs.getInt(KEY_DURATION, 3))) * 1000L;\n')
+t = t.replace('            intervalMs = Math.max(15, minutes) * 60L * 1000L;\n',
+              '            intervalMs = Math.max(15, minutes) * 60L * 1000L;\n            displayDurationMs = Math.max(3, Math.min(10, intent.getIntExtra(EXTRA_DURATION, 3))) * 1000L;\n')
+t = t.replace('        handler.postDelayed(hideRunnable, 3_000L);',
+              '        handler.postDelayed(hideRunnable, displayDurationMs);')
+t = t.replace('        try { windowManager.addView(floatingView, params); } catch (Exception ignored) { floatingView = null; return; }',
+              '        try { windowManager.addView(floatingView, params); } catch (Exception ignored) { floatingView = null; return; }\n        triggerReminderVibration();')
+vibration_method = """
+    private void triggerReminderVibration() {
+        boolean enabled = getSharedPreferences(ReminderScheduler.PREFS, MODE_PRIVATE)
+                .getBoolean(ReminderScheduler.VIBRATION, false);
+        if (!enabled) return;
+        try {
+            android.os.Vibrator vibrator = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
+            if (vibrator == null || !vibrator.hasVibrator()) return;
+            if (Build.VERSION.SDK_INT >= 26) {
+                vibrator.vibrate(android.os.VibrationEffect.createOneShot(120L, android.os.VibrationEffect.DEFAULT_AMPLITUDE));
+            } else {
+                vibrator.vibrate(120L);
+            }
+        } catch (Exception ignored) { }
+    }
+
+"""
+t = t.replace('    private void loadReminderTexts(String raw) {', vibration_method + '    private void loadReminderTexts(String raw) {')
+svc.write_text(t, encoding='utf-8')
+
+activity = Path('app/src/main/java/com/dhikr/waduaa/MainActivity.java')
+a = activity.read_text(encoding='utf-8')
+a = a.replace('public void startFloatingReminder(String text, int intervalMinutes)',
+              'public void startFloatingReminder(String text, int intervalMinutes, int durationSeconds)')
+a = a.replace('.putInt(FloatingReminderService.KEY_INTERVAL, Math.max(15, intervalMinutes)).apply();',
+              '.putInt(FloatingReminderService.KEY_INTERVAL, Math.max(15, intervalMinutes))\n                    .putInt(FloatingReminderService.KEY_DURATION, Math.max(3, Math.min(10, durationSeconds))).apply();')
+a = a.replace('intent.putExtra(FloatingReminderService.EXTRA_INTERVAL, Math.max(15, intervalMinutes));',
+              'intent.putExtra(FloatingReminderService.EXTRA_INTERVAL, Math.max(15, intervalMinutes));\n            intent.putExtra(FloatingReminderService.EXTRA_DURATION, Math.max(3, Math.min(10, durationSeconds)));')
+activity.write_text(a, encoding='utf-8')
+
+boot = Path('app/src/main/java/com/dhikr/waduaa/BootReceiver.java')
+b = boot.read_text(encoding='utf-8')
+b = b.replace('.putExtra(FloatingReminderService.EXTRA_INTERVAL, floating.getInt(FloatingReminderService.KEY_INTERVAL, 60));',
+              '.putExtra(FloatingReminderService.EXTRA_INTERVAL, floating.getInt(FloatingReminderService.KEY_INTERVAL, 60))\n                        .putExtra(FloatingReminderService.EXTRA_DURATION, floating.getInt(FloatingReminderService.KEY_DURATION, 3));')
+boot.write_text(b, encoding='utf-8')
+
+manifest = Path('app/src/main/AndroidManifest.xml')
+m = manifest.read_text(encoding='utf-8')
+if 'android.permission.VIBRATE' not in m:
+    m = m.replace('<application', '<uses-permission android:name="android.permission.VIBRATE" />\n    <application', 1)
+manifest.write_text(m, encoding='utf-8')
+
+h = html.read_text(encoding='utf-8')
+h = h.replace("let floatContentType=saved.floatContentType||'adhkar';",
+              "let floatContentType=saved.floatContentType||'adhkar';let floatDuration=Number(saved.floatDuration||3);")
+h = h.replace('floatInterval,floatEnabled,floatContentType,selectedColor',
+              'floatInterval,floatEnabled,floatContentType,floatDuration,selectedColor')
+h = h.replace('JSON.stringify(floatingReminderTexts()),floatInterval)',
+              'JSON.stringify(floatingReminderTexts()),floatInterval,floatDuration)')
+h = h.replace("function setFloatContentType(type){floatContentType=type;persist();syncFloating();openPage('float')}",
+              "function setFloatContentType(type){floatContentType=type;persist();syncFloating();openPage('float')}\nfunction setFloatDuration(seconds){floatDuration=seconds;persist();syncFloating();openPage('float')}")
+duration_ui = """<div class="card"><b>مدة ظهور التذكير</b><div class="goals" style="flex-wrap:wrap;margin-top:12px"><button class="goal ${floatDuration===3?'active':''}" onclick="setFloatDuration(3)">3 ثوانٍ</button><button class="goal ${floatDuration===5?'active':''}" onclick="setFloatDuration(5)">5 ثوانٍ</button><button class="goal ${floatDuration===10?'active':''}" onclick="setFloatDuration(10)">10 ثوانٍ</button></div></div><div class="card"><b>تكرار التذكير</b>"""
+h = h.replace('<div class="card"><b>تكرار التذكير</b>', duration_ui)
+html.write_text(h, encoding='utf-8')
+
 print('Floating reminder patch applied')
