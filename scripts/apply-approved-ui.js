@@ -27,7 +27,7 @@ if (!s.includes("const p=pages[id]||['',[]];title.textContent='';if(id==='quran'
 s = s.replace("const p=pages[id]||['',[]];title.textContent='';if(id==='quran')", "if(['morning','evening','sleep','wake'].includes(id)){title.textContent='';content.innerHTML=dailyDhikrHTML(id);return;}const p=pages[id]||['',[]];title.textContent='';if(id==='quran')");
 s = s.replace('function openPage(id){', dailyRenderer+'\nfunction openPage(id){');
 s = s.replace('</style>', dailyCss+'</style>');
-const oldDailyIncrement = /function incrementDhikr\\(id,i,target\\)\\{[^\\n]*\\}/;
+const oldDailyIncrement = new RegExp('function incrementDhikr\\\\(id,i,target\\\\)\\\\{[^\\\\n]*\\\\}');
 if (!oldDailyIncrement.test(s)) throw new Error('Daily increment hook not found');
 s = s.replace(oldDailyIncrement, "function incrementDhikr(id,i,target){if(window.AndroidApp&&AndroidApp.logAppEvent)AndroidApp.logAppEvent('dhikr_counter_tap');sectionCounts[id]=sectionCounts[id]||{};let n=sectionCounts[id][i]||0;if(n<target)n++;sectionCounts[id][i]=n;const button=document.getElementById('counter-'+id+'-'+i);if(button)button.textContent=n>=target?'مكتمل ✓':n+' / '+target;const complete=document.getElementById('complete-'+id+'-'+i);if(complete){complete.textContent=n>=target?'تم الذكر ✓':'اضغط لإتمام الذكر';complete.style.background=n>=target?'#EEF1E9':'#F3EBDD';}const all=pages[id][1].every((x,j)=>{const t=x[2]==='ثلاث مرات'?3:x[2]==='سبع مرات'?7:x[2]==='مائة مرة'?100:x[2]==='ثلاث وثلاثون مرة'?33:x[2]==='أربع وثلاثون مرة'?34:1;return ((sectionCounts[id]||{})[j]||0)>=t});if(all){const modal=document.getElementById('dailyDoneModal');if(modal)modal.classList.remove('hidden');}}");
 fs.writeFileSync(path, s, 'utf8');
