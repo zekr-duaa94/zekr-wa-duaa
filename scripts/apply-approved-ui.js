@@ -110,5 +110,6 @@ s = s.replace('.banner .eyebrow{color:var(--gold);font-size:13px;margin-bottom:7
 s = s.replace('.tile .ico{width:40px;height:40px;border-radius:13px;background:var(--pale);display:grid;place-items:center}',
 '.tile .ico{width:46px;height:46px;border-radius:13px;background:var(--pale);display:grid;place-items:center}.tile .ico svg{width:38px;height:38px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}');
 
+s = s.replace('</style>', '.tiles .tile .ico svg{width:38px;height:38px;fill:none;stroke:var(--green);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.banner .eyebrow,.banner .welcome{color:#F4D99A;font-weight:800}.banner .eyebrow{font-size:21px}.banner .welcome{font-size:21px}'+ '</style>');
 fs.writeFileSync(path, s, 'utf8');
 console.log('Applied approved tasbih screen design');
