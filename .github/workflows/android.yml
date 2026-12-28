@@ -28,17 +28,20 @@ jobs:
           if manifest.exists():
               summary.append('===== AndroidManifest.xml =====')
               summary.extend(f'{i+1}: {line}' for i, line in enumerate(manifest.read_text(encoding='utf-8', errors='replace').splitlines()))
-          admin = Path('app/src/main/assets/admin.js')
-          if admin.exists():
-              lines = admin.read_text(encoding='utf-8', errors='replace').splitlines()
-              idx = [i for i, line in enumerate(lines) if any(k in line.lower() for k in ('floating', 'reminder', 'تذكير عائم', 'التذكير العائم'))]
-              shown = set()
-              summary.append('===== admin.js reminder references =====')
-              for i in idx:
-                  for j in range(max(0, i-8), min(len(lines), i+25)):
-                      if j not in shown:
-                          summary.append(f'{j+1}: {lines[j]}')
-                          shown.add(j)
+          assets = Path('app/src/main/assets')
+          keys = ('floating', 'reminder', 'تذكير عائم', 'التذكير العائم', 'تذكير عائم', 'resumeFloatingIfEnabled', 'startFloatingReminder')
+          for asset in sorted(assets.rglob('*')) if assets.exists() else []:
+              if asset.is_file() and asset.suffix.lower() in ('.js', '.html'):
+                  lines = asset.read_text(encoding='utf-8', errors='replace').splitlines()
+                  idx = [i for i, line in enumerate(lines) if any(k in line.lower() for k in keys)]
+                  if idx:
+                      shown = set()
+                      summary.append('===== ' + str(asset) + ' reminder references =====')
+                      for i in idx:
+                          for j in range(max(0, i-10), min(len(lines), i+30)):
+                              if j not in shown:
+                                  summary.append(f'{j+1}: {lines[j]}')
+                                  shown.add(j)
           result = '\n'.join(summary) if summary else 'No Android reminder integration source matched the scan'
           Path('reminder-diagnostic.txt').write_text(result, encoding='utf-8')
           print(result)
