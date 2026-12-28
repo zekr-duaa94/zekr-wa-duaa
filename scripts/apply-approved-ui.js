@@ -60,49 +60,8 @@ if (!s.includes('</style>')) throw new Error('style close not found');
 s = s.replace('</style>', homeCss+'</style>');
 
 
-// Restore the approved illustrated home icon set and banner typography.
-const iconReplacements = [
-  ['<svg viewBox="24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>', '<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="8"/><path d="M24 3v7M24 38v7M3 24h7M38 24h7M9.2 9.2l5 5M33.8 33.8l5 5M38.8 9.2l-5 5M14.2 33.8l-5 5" /></svg>'],
-  ['<svg viewBox="24 24"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"/></svg>', '<svg viewBox="0 0 48 48"><path d="M34.5 29.5A18 18 0 0 1 18.4 5.2 18.5 18.5 0 1 0 34.5 29.5Z"/></svg>'],
-  ['<svg viewBox="24 24"><path d="M3 11V5h18v6M3 11h18v8H3zM7 19v2m10-2v2M6 8h.01"/></svg>', '<svg viewBox="0 0 48 48"><path d="M4 27V17a3 3 0 0 1 3-3h7a6 6 0 0 1 6 6v2h18a6 6 0 0 1 6 6v7H4z"/><path d="M4 27h40M9 35v5M39 35v5M8 17h7a5 5 0 0 1 5 5"/></svg>'],
-  ['<svg viewBox="24 24"><path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 3v5m-7-1 3 2m11-2-3 2M3 13l3 1m15-1-3 1"/></svg>', '<svg viewBox="0 0 48 48"><path d="M5 35h38M8 35a16 16 0 0 1 32 0M24 5v10M9 14l7 5M39 14l-7 5"/></svg>'],
-  ['<svg viewBox="24 24"><path d="M5 3h11l3 3v15H5zM16 3v4h4M8 11h8M8 15h8M8 18h5"/></svg>', '<svg viewBox="0 0 48 48"><path d="M6 8c7-3 13-2 18 3 5-5 11-6 18-3v31c-7-3-13-2-18 3-5-5-11-6-18-3z"/><path d="M24 11v28M12 16h7M12 22h7M29 16h7M29 22h7"/></svg>'],
-  ['<svg viewBox="24 24"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.1a4.8 4.8 0 0 1 8.8 2.7Z"/><path d="M8.5 12.5h7"/></svg>', '<svg viewBox="0 0 48 48"><path d="M5 9c7-3 13-2 19 3 6-5 12-6 19-3v30c-7-3-13-2-19 3-6-5-12-6-19-3z"/><path d="M24 12v27"/><path d="M24 23c-4-6-10-2-7 2 2 3 7 6 7 6s5-3 7-6c3-4-3-8-7-2z"/></svg>'],
-  ['<svg viewBox="24 24"><path d="M12 2.8 20 6v5.2c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg>', '<svg viewBox="0 0 48 48"><path d="M24 4 41 11v11c0 10-7 17-17 22C14 39 7 32 7 22V11z"/><path d="m15 24 6 6 13-14"/></svg>']
-];
-for (const [from,to] of iconReplacements) {
-  const normalized = from.replace('viewBox="24 24"','viewBox="0 0 24 24"');
-  if (s.includes(normalized)) s = s.replace(normalized,to);
-}
-s = s.replace('<div class="brand">ذِكر ودعاء</div><button class="iconbtn" onclick="openPage(\'settings\')" aria-label="الإعدادات">⚙</button>',
-'<div class="brand">ذِكْر وَدُعَاء</div><button class="iconbtn home-settings" onclick="openPage(\'settings\')" aria-label="الإعدادات"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M20 4h8l1.4 5.2a15.8 15.8 0 0 1 3.5 1.5l4.8-2.5 5.7 5.7-2.5 4.8a15.8 15.8 0 0 1 1.5 3.5L47 28v8l-5.2 1.4a15.8 15.8 0 0 1-1.5 3.5l2.5 4.8-5.7 5.7-4.8-2.5a15.8 15.8 0 0 1-3.5 1.5L28 56h-8l-1.4-5.2a15.8 15.8 0 0 1-3.5-1.5l-4.8 2.5-5.7-5.7 2.5-4.8a15.8 15.8 0 0 1-1.5-3.5L1 36v-8l5.2-1.4a15.8 15.8 0 0 1 1.5-3.5l-2.5-4.8 5.7-5.7 4.8 2.5a15.8 15.8 0 0 1 3.5-1.5z" transform="translate(0 -6) scale(.92)"/><circle cx="24" cy="24" r="8"/></svg></button>');
-s = s.replace('.banner .eyebrow{color:var(--gold);font-size:13px;margin-bottom:7px}', '.banner .eyebrow{color:#F4D99A;font-size:21px;font-weight:700;margin-bottom:8px;line-height:1.5}');
-s = s.replace('.banner .welcome{font-size:18px;font-weight:700;margin-bottom:9px}', '.banner .welcome{font-size:21px;font-weight:700;color:#F4D99A;margin-bottom:9px;line-height:1.65}');
-s = s.replace('.verse{font-size:16px;line-height:1.9}', '.verse{font-size:17px;line-height:1.9;color:#FFFEFA}');
-s = s.replace('.top .iconbtn{margin-right:0;margin-left:0;z-index:1}', '.top .iconbtn{margin-right:0;margin-left:0;z-index:1}.top .home-settings{width:42px;height:42px;padding:5px;display:grid;place-items:center}.top .home-settings svg{width:31px;height:31px;fill:none;stroke:var(--green);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}.brand{font-size:24px;letter-spacing:0}');
-
-
-s = s.replace('<svg viewBox="0 0 24 24"><path d="M3 11V5h18v6M3 11h18v8H3zM7 19v2m10-2v2M6 8h.01"/></svg>', '<svg viewBox="0 0 48 48"><path d="M4 28V17a3 3 0 0 1 3-3h7a6 6 0 0 1 6 6v3h18a6 6 0 0 1 6 6v7H4z"/><path d="M4 28h40M9 36v5M39 36v5M8 17h7a5 5 0 0 1 5 5"/></svg>');
-s = s.replace('<svg viewBox="0 0 24 24"><path d="M3 18h18M5 18a7 7 0 0 1 14 0M12 3v5m-7-1 3 2m11-2-3 2M3 13l3 1m15-1-3 1"/></svg>', '<svg viewBox="0 0 48 48"><path d="M5 35h38M8 35a16 16 0 0 1 32 0M24 5v10M9 14l7 5M39 14l-7 5"/></svg>');
-s = s.replace('M20 4h8l1.4 5.2a15.8 15.8 0 0 1 3.5 1.5l4.8-2.5 5.7 5.7-2.5 4.8a15.8 15.8 0 0 1 1.5 3.5L47 28v8l-5.2 1.4a15.8 15.8 0 0 1-1.5 3.5l2.5 4.8-5.7 5.7-4.8-2.5a15.8 15.8 0 0 1-3.5 1.5L28 56h-8l-1.4-5.2a15.8 15.8 0 0 1-3.5-1.5l-4.8 2.5-5.7-5.7 2.5-4.8a15.8 15.8 0 0 1-1.5-3.5L1 36v-8l5.2-1.4a15.8 15.8 0 0 1 1.5-3.5l-2.5-4.8 5.7-5.7 4.8 2.5a15.8 15.8 0 0 1 3.5-1.5z', 'M19.2 4.5h9.6l1.5 5.1a15 15 0 0 1 3.4 1.4l4.7-2.3 6.8 6.8-2.3 4.7a15 15 0 0 1 1.4 3.4l5.1 1.5v9.6l-5.1 1.5a15 15 0 0 1-1.4 3.4l2.3 4.7-6.8 6.8-4.7-2.3a15 15 0 0 1-3.4 1.4l-1.5 5.1h-9.6l-1.5-5.1a15 15 0 0 1-3.4-1.4l-4.7 2.3-6.8-6.8 2.3-4.7a15 15 0 0 1-1.4-3.4L-1 34.7v-9.6l5.1-1.5a15 15 0 0 1 1.4-3.4l-2.3-4.7L11 8.7l4.7 2.3a15 15 0 0 1 3.4-1.4z');
-
-
-s = s.replace(/<header class="top">[\s\S]*?<\/header>/,
-'<header class="top"><button class="iconbtn home-settings" onclick="openPage(\'settings\')" aria-label="الإعدادات"><svg viewBox="0 0 48 48"><path d="M20 4h8l1.6 5.1a15 15 0 0 1 3.5 1.5l4.8-2.5 5.6 5.6-2.5 4.8a15 15 0 0 1 1.5 3.5l5.1 1.6v8l-5.1 1.6a15 15 0 0 1-1.5 3.5l2.5 4.8-5.6 5.6-4.8-2.5a15 15 0 0 1-3.5 1.5L28 48h-8l-1.6-5.1a15 15 0 0 1-3.5-1.5l-4.8 2.5-5.6-5.6 2.5-4.8a15 15 0 0 1-1.5-3.5L.4 28v-8l5.1-1.6A15 15 0 0 1 7 14.9l-2.5-4.8 5.6-5.6 4.8 2.5a15 15 0 0 1 3.5-1.5z" transform="translate(3 0) scale(.88)"/><circle cx="24" cy="24" r="7.5"/></svg></button><div class="brand">ذِكْر وَدُعَاء</div><span class="top-spacer"></span></header>');
-const homeIcons = {
-morning:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="8"/><path d="M24 3v7M24 38v7M3 24h7M38 24h7M9 9l5 5M34 34l5 5M39 9l-5 5M14 34l-5 5"/></svg>',
-evening:'<svg viewBox="0 0 48 48"><path d="M36 30A18 18 0 0 1 18 5a19 19 0 1 0 18 25Z"/></svg>',
-sleep:'<svg viewBox="0 0 48 48"><path d="M5 35V17a3 3 0 0 1 3-3h7a7 7 0 0 1 7 7v3h15a6 6 0 0 1 6 6v5H5Z"/><path d="M5 27h38M10 35v5M38 35v5M9 17h6a7 7 0 0 1 7 7"/></svg>',
-wake:'<svg viewBox="0 0 48 48"><path d="M5 36h38M8 36a16 16 0 0 1 32 0M24 5v11M9 14l7 6M39 14l-7 6M4 25l6 2M44 25l-6 2"/></svg>',
-quran:'<svg viewBox="0 0 48 48"><path d="M5 8c7-3 13-2 19 3 6-5 12-6 19-3v31c-7-3-13-2-19 3-6-5-12-6-19-3z"/><path d="M24 11v28M11 17h7M11 23h7M30 17h7M30 23h7"/></svg>',
-sunnah:'<svg viewBox="0 0 48 48"><path d="M5 9c7-3 13-2 19 3 6-5 12-6 19-3v30c-7-3-13-2-19 3-6-5-12-6-19-3z"/><path d="M24 12v27"/><path d="M24 22c-4-6-10-2-7 2 2 3 7 6 7 6s5-3 7-6c3-4-3-8-7-2z"/></svg>',
-ruqya:'<svg viewBox="0 0 48 48"><path d="M24 4 41 11v11c0 10-7 17-17 22C14 39 7 32 7 22V11z"/><path d="m15 24 6 6 13-14"/></svg>',
-tasbih:'<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="12"/><circle cx="24" cy="24" r="3"/><path d="M24 7v5M36 12l-4 4M41 24h-5M12 12l4 4"/></svg>'
-};
-for (const [id,svg] of Object.entries(homeIcons)) {
- const re = new RegExp(`(<button class="tile" onclick="openPage\\('${id}'\\)"><span class="ico">)[\\s\\S]*?(<\\/span>[^<]*<\\/button>)`);
- if (re.test(s)) s=s.replace(re,'$1'+svg+'$2');
-}
+s = s.replace(/<header class="top">[\\s\\S]*?<\\/header>/,
+'<header class="top"><button class="iconbtn home-settings" onclick="openPage(\\'settings\\')" aria-label="الإعدادات"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.7 2.94-.08-.02a1.7 1.7 0 0 0-1.75.3l-.07.06h-3.4l-.04-.08a1.7 1.7 0 0 0-1.48-1.05h-.1l-2.94-1.7.02-.08a1.7 1.7 0 0 0-.3-1.75l-.06-.07v-3.4l.08-.04a1.7 1.7 0 0 0 1.05-1.48v-.1l1.7-2.94.08.02a1.7 1.7 0 0 0 1.75-.3l.07-.06h3.4l.04.08a1.7 1.7 0 0 0 1.48 1.05h.1l2.94 1.7-.02.08a1.7 1.7 0 0 0 .3 1.75l.06.07z" transform="translate(-1.2 -1.2) scale(1.1)"/></svg></button><div class="brand">ذِكْر وَدُعَاء</div><span class="top-spacer"></span></header>');
 s = s.replace('.top{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 16px}.brand{font-size:23px;font-weight:700;color:var(--green)}.iconbtn{background:transparent;color:var(--green);font-size:24px;padding:5px}',
 '.top{position:relative;display:flex;justify-content:space-between;align-items:center;margin:4px 2px 16px;min-height:46px}.brand{position:absolute;left:50%;transform:translateX(-50%);font-size:24px;font-weight:800;color:var(--green);white-space:nowrap}.iconbtn{background:transparent;color:var(--green);font-size:24px;padding:5px}.top-spacer{width:42px;height:42px;display:block}.home-settings{width:42px;height:42px;display:grid;place-items:center;z-index:2}.home-settings svg{width:32px;height:32px;fill:none;stroke:var(--green);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}');
 s = s.replace('.banner .eyebrow{color:var(--gold);font-size:13px;margin-bottom:7px}.banner .welcome{font-size:18px;font-weight:700;margin-bottom:9px}.verse{font-size:16px;line-height:1.9}',
