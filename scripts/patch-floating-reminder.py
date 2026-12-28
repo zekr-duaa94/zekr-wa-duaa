@@ -187,7 +187,7 @@ h = h.replace(
 )
 h = h.replace(
     '<div class="switchrow"><span>تفعيل التذكير العائم</span>',
-    """<div class="card"><b>نوع المحتوى</b><div class="goals" style="flex-wrap:wrap;margin-top:12px"><button class="goal \${floatContentType==='adhkar'?'active':''}" onclick="setFloatContentType('adhkar')">أذكار فقط</button><button class="goal \${floatContentType==='dua'?'active':''}" onclick="setFloatContentType('dua')">أدعية فقط</button><button class="goal \${floatContentType==='both'?'active':''}" onclick="setFloatContentType('both')">الاثنان</button></div></div><div class="switchrow"><span>تفعيل التذكير العائم</span>"""
+    """<div class="card"><b>نوع المحتوى</b><div class="goals" style="flex-wrap:wrap;margin-top:12px"><button class="goal ${floatContentType==='adhkar'?'active':''}" onclick="setFloatContentType('adhkar')">أذكار فقط</button><button class="goal ${floatContentType==='dua'?'active':''}" onclick="setFloatContentType('dua')">أدعية فقط</button><button class="goal ${floatContentType==='both'?'active':''}" onclick="setFloatContentType('both')">الاثنان</button></div></div><div class="switchrow"><span>تفعيل التذكير العائم</span>"""
 )
 h = h.replace(
     'يظهر أعلى يمين الشاشة، ويختفي بالضغط عليه أو بعد 15 ثانية',
