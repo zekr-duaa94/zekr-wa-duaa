@@ -54,10 +54,11 @@ function routeTile(label,marker,expected,target){
  const labelAt=s.indexOf(label);
  if(labelAt<0)throw new Error('Home tile label not found: '+label);
  const markerAt=s.lastIndexOf(marker,labelAt);
- const route='onclick="openPage(\\''+expected+'\\')"';
+ const quote=String.fromCharCode(39);
+ const route='onclick="openPage('+quote+expected+quote+')"';
  const routeAt=s.lastIndexOf(route,labelAt);
  if(markerAt<0||routeAt<markerAt)throw new Error('Home tile route not found: '+label);
- const replacement='onclick="openPage(\\''+target+'\\')"';
+ const replacement='onclick="openPage('+quote+target+quote+')"';
  s=s.slice(0,routeAt)+replacement+s.slice(routeAt+route.length);
 }
 routeTile('السبحة الإلكترونية</button>','<button class="tile"','dailyWird','tasbih');
