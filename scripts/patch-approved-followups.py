@@ -19,6 +19,13 @@ a='<button class="tile bottom-tile" onclick="openPage(\'dailyWird\')">'
 if a not in s: raise SystemExit('Bottom wird tile missing')
 i=s.index(a); j=s.index('</button>',i)+9
 s=s[:i]+s[i:j].replace("openPage('dailyWird')","openPage('tasbih')",1)+s[j:]
+# Swap the complete tile contents as well as their destinations, so each label/icon matches its new position.
+main_icon='<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="2"/><path d="M12 3.5v2m8.5 6.5h-2"/>'
+wird_icon='<rect x="5" y="3" width="14" height="18" rx="2"/><path d="m8 9 1.5 1.5L12 8m1 2h3m-8 5 1.5 1.5L12 13m1 2h3"/>'
+if main_icon not in s or wird_icon not in s: raise SystemExit('Tasbih/wird tile artwork not found')
+s=s.replace(main_icon,'__TILE_ICON_SWAP__',1).replace(wird_icon,main_icon,1).replace('__TILE_ICON_SWAP__',wird_icon,1)
+s=s.replace('>السبحة الإلكترونية</button>','>وِرد تسبيحك اليومي</button>',1)
+s=s.replace('<span>وِرد تسبيحك اليومي</span></button></div><button class="share"', '<span>السبحة الإلكترونية</span></button></div><button class="share"',1)
 # Notice link and full separate notice page.
 rep('</style>','.dw-notice-link{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:8px 12px;margin:0 0 10px;background:#3D694F;color:#F4D99A;border:1px solid #D8C39B;border-radius:11px;font-weight:800;font-size:14px}.dw-notice-link svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}</style>','notice css')
 notice="""function dailyWirdNoticeHTML(){return '<div class="daily-wird-wrap"><div class="dw-head"><div class="dw-head-title">تنويه هام</div></div><div class="dw-current" style="text-align:right;line-height:2;font-size:14px"><p>هذا الورد اليومي وُضع للتشجيع على ذكر الله، والمداومة عليه، وتنظيم الأذكار خلال اليوم.</p><p>الأعداد المحددة لكل ذكر هي أعداد اختيرت للتنظيم والتشجيع فقط، وليست أعدادًا ثابتة أو واردة عن النبي ﷺ، ولا ننسب إليها فضلًا مخصوصًا.</p><p>وإذا كنت لا ترغب في الالتزام بعدد معين، فيمكنك الانتقال إلى قسم السبحة الإلكترونية واختيار وضع «مفتوح»، لتسبّح بالعدد الذي تريده دون التقيد بعدد محدد.</p><p>فالمقصود هو الإكثار من ذكر الله، ودوام الصلة به، وابتغاء مرضاته، وليس مجرد إتمام الأعداد.</p><p>تقبّل الله ذكرك، وجعل لسانك عامرًا بذكره.</p></div></div>'}"""
