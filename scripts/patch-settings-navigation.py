@@ -27,7 +27,20 @@ s = s.replace(needle, "let currentPage='home';let pageHistory=[];let suppressPag
 needle = 'function openPage(id){'
 if needle not in s:
     raise SystemExit('openPage function not found')
-s = s.replace(needle, "function openPage(id){if(!suppressPageHistory&&id!==currentPage)pageHistory.push(currentPage);window.currentPage=id;", 1)
+s = s.replace(needle, "function openPage(id){document.querySelector('.top').style.display='none';const subpage=document.getElementById('subpage');if(subpage){subpage.classList.remove('dw-page-enter');void subpage.offsetWidth;subpage.classList.add('dw-page-enter')}if(!suppressPageHistory&&id!==currentPage)pageHistory.push(currentPage);window.currentPage=id;", 1)
+# Hide the app brand/header inside subpages and use the current section name as the page heading.
+title_anchor = "const title=document.getElementById('pageTitle'),content=document.getElementById('pageContent');"
+title_code = "const title=document.getElementById('pageTitle'),content=document.getElementById('pageContent');const pageTitles={tasbih:'السبحة الإلكترونية',settings:'الإعدادات',favorites:'المفضلة',choose:'اختيار من الأذكار',addDhikr:'إضافة ذكر',float:'التذكير العائم',colors:'ضبط الأذكار والألوان',alarms:'منبه الأذكار',sound:'الصوت والتنبيهات',data:'حفظ التقدم والبيانات',about:'عن التطبيق',ruqya:'الرقية الشرعية',dailyWird:'وِرد تسبيحك اليومي',dailyAchievements:'إنجازاتك مع الذكر'};title.textContent=pageTitles[id]||(pages[id]&&pages[id][0])||'';"
+if title_anchor not in s:
+    raise SystemExit('Page title anchor not found')
+s = s.replace(title_anchor,title_code,1)
+open_start=s.index('function openPage(id){')
+open_end=s.index('\\nfunction goBack()',open_start)
+open_block=s[open_start:open_end]
+open_block=open_block.replace("title.textContent='';","title.textContent=pageTitles[id]||(pages[id]&&pages[id][0])||'';")
+s=s[:open_start]+open_block+s[open_end:]
+s = s.replace("function goHome(){pageHistory=[];window.currentPage='home';", "function goHome(){document.querySelector('.top').style.display='';pageHistory=[];window.currentPage='home';",1)
+s = s.replace('</style>', '@keyframes dwPageDrop{from{opacity:.75;transform:translateY(-22px)}to{opacity:1;transform:translateY(0)}}#subpage.dw-page-enter{animation:dwPageDrop .28s ease-out both}'+ '</style>');
 pattern = r'function goBack\(\)\{.*?\}\nfunction goHome\(\)\{'
 replacement = "function goBack(){if(pageHistory.length){const target=pageHistory.pop();if(target==='home'){goHome();return;}suppressPageHistory=true;try{openPage(target)}finally{suppressPageHistory=false;}return;}goHome()}\nfunction goHome(){pageHistory=[];window.currentPage='home';"
 s, n = re.subn(pattern, replacement, s, count=1, flags=re.S)
