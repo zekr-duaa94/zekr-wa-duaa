@@ -63,5 +63,6 @@ function routeTile(label,marker,expected,target){
 }
 routeTile('السبحة الإلكترونية</button>','<button class="tile"','tasbih','tasbih');
 routeTile('وِرد تسبيحك اليومي</span></button>','<button class="tile bottom-tile"','tasbih','dailyWird');
+s=s.replace('الإصدار 1.2.0','الإصدار 1.4.3');
 fs.writeFileSync(path,s,'utf8');
 console.log('Daily wird and achievements integrated');
