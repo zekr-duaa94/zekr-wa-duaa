@@ -74,7 +74,7 @@ s = s.replace('</style>', '.banner .eyebrow{color:#F4D99A;font-weight:800;font-s
 /* Keep the user's cumulative total separate from the resettable open tasbih counter. */
 s = s.replace("let tasbihCount=Number(saved.tasbihCount||0),tasbihGoal=", "let tasbihCount=Number(saved.tasbihCount||0),tasbihTotalCount=Number(saved.tasbihTotalCount===undefined?(saved.tasbihCount||0):saved.tasbihTotalCount),tasbihGoal=");
 s = s.replace("JSON.stringify({tasbihCount,tasbihGoal,selectedDhikr", "JSON.stringify({tasbihCount,tasbihTotalCount,tasbihGoal,selectedDhikr");
-s = s.replace("عدد التسبيحات</div>'+(tasbihGoal?", "عدد التسبيحات</div><div class=\\"tasbih-total\\">إجمالي تسبيحاتك في هذه السبحة: <strong id=\\"tasbihTotalCount\\">'+tasbihTotalCount.toLocaleString('en-US')+'</strong></div>'+(tasbihGoal?");
+s = s.replace(`عدد التسبيحات</div>'+(tasbihGoal?`, `عدد التسبيحات</div><div class="tasbih-total">إجمالي تسبيحاتك في هذه السبحة: <strong id="tasbihTotalCount">'+tasbihTotalCount.toLocaleString('en-US')+'</strong></div>'+(tasbihGoal?`);
 s = s.replace("tasbihCount++;persist();const count=document.getElementById('count');", "tasbihCount++;tasbihTotalCount++;persist();const total=document.getElementById('tasbihTotalCount');if(total)total.textContent=tasbihTotalCount.toLocaleString('en-US');const count=document.getElementById('count');");
 s = s.replace('</style>', '.tasbih-total{text-align:center;color:#756F64;font-size:13px;margin:4px 0 10px}.tasbih-total strong{color:#315B45;font-size:16px}'+ '</style>');
 s = s.replace('>رفيقك اليومي<', '>رَفِيقُكَ الْيَوْمِيُّ<');
