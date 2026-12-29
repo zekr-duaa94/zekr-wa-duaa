@@ -54,6 +54,10 @@ jobs:
           PY
       - name: Apply approved app interface updates
         run: node scripts/apply-approved-ui.js
+      - name: Integrate daily wird and achievements
+        run: |
+          node --check scripts/apply-daily-wird.js
+          node scripts/apply-daily-wird.js
       - name: Prepare subtle icon lighting adjustment
         run: python3 -m pip install --quiet pillow
       - name: Integrate approved launcher icon and splash screen
