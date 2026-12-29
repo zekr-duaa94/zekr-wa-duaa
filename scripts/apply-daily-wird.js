@@ -61,7 +61,7 @@ function routeTile(label,marker,expected,target){
  const replacement='onclick="openPage('+quote+target+quote+')"';
  s=s.slice(0,routeAt)+replacement+s.slice(routeAt+route.length);
 }
-routeTile('السبحة الإلكترونية</button>','<button class="tile"','dailyWird','tasbih');
+routeTile('السبحة الإلكترونية</button>','<button class="tile"','tasbih','tasbih');
 routeTile('وِرد تسبيحك اليومي</span></button>','<button class="tile bottom-tile"','tasbih','dailyWird');
 fs.writeFileSync(path,s,'utf8');
 console.log('Daily wird and achievements integrated');
