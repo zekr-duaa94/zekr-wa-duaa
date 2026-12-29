@@ -36,6 +36,9 @@ if n != 1:
 
 # Pin the two home-header controls to opposite edges so they can never sit beside each other.
 s = s.replace('</style>', '.top{position:relative!important;display:block!important;min-height:46px!important}.top .brand{position:absolute!important;left:0!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important;text-align:left!important;direction:rtl!important}.top .home-settings{position:absolute!important;right:0!important;left:auto!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important;width:42px!important;height:42px!important;display:grid!important;place-items:center!important}.top .home-settings svg{display:block!important;width:28px!important;height:28px!important;fill:none!important;stroke:var(--green)!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}'+ '</style>');
+
+# The shared brand title must be dark on the beige settings screen, while remaining ivory on home.
+s = s.replace('</style>', 'body:has(#settings:not(.hidden)) .top .brand,.app:has(#settings:not(.hidden)) .top .brand{color:#315B45!important}'+ '</style>');
 index.write_text(s, encoding='utf-8')
 
 # Keep the admin overlay synchronized and prevent it from adding a false history step.
