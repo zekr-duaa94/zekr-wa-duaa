@@ -50,8 +50,17 @@ function dailyWirdAchievementsHTML(){dailyWirdState=dailyWirdLoad();dailyWirdSav
 `;
 if(!s.includes('var dailyWirdTexts'))s=s.replace("function openPage(id){",js+"\nfunction openPage(id){");
 s=s.replace(pageVars,pageVars+"if(id==='dailyWird'){title.textContent='وِرد تسبيحك اليومي';content.innerHTML=dailyWirdRender();return;}if(id==='dailyAchievements'){title.textContent='إنجازاتك مع الذكر';content.innerHTML=dailyWirdAchievementsHTML();return;}");
-const tile=`onclick="openPage('tasbih')"`;
-if(!s.includes(tile))throw new Error('Daily tile route not found');
-s=s.replace(tile,`onclick="openPage('dailyWird')"`);
+function routeTile(label,marker,expected,target){
+ const labelAt=s.indexOf(label);
+ if(labelAt<0)throw new Error('Home tile label not found: '+label);
+ const markerAt=s.lastIndexOf(marker,labelAt);
+ const route='onclick="openPage(\\''+expected+'\\')"';
+ const routeAt=s.lastIndexOf(route,labelAt);
+ if(markerAt<0||routeAt<markerAt)throw new Error('Home tile route not found: '+label);
+ const replacement='onclick="openPage(\\''+target+'\\')"';
+ s=s.slice(0,routeAt)+replacement+s.slice(routeAt+route.length);
+}
+routeTile('السبحة الإلكترونية</button>','<button class="tile"','dailyWird','tasbih');
+routeTile('وِرد تسبيحك اليومي</span></button>','<button class="tile bottom-tile"','tasbih','dailyWird');
 fs.writeFileSync(path,s,'utf8');
 console.log('Daily wird and achievements integrated');
