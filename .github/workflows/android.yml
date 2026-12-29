@@ -81,6 +81,9 @@ jobs:
       - name: Fix settings gear and back navigation
         run: python3 scripts/patch-settings-navigation.py
 
+      - name: Apply approved follow-up refinements
+        run: python3 scripts/patch-approved-followups.py
+
       - name: Export restored app source for implementation review
         run: |
           mkdir -p source-review
