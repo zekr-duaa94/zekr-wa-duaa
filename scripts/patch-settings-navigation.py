@@ -11,7 +11,7 @@ if n != 1:
     raise SystemExit(f'Expected one duplicate subpage settings gear, found {n}')
 
 # Use a round, even cog at the far edge of the home header.
-gear = '''<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="15.5"/><circle cx="24" cy="24" r="7.2"/><path d="M24 2.5v5.5M24 40v5.5M2.5 24H8M40 24h5.5M8.8 8.8l3.9 3.9M35.3 35.3l3.9 3.9M39.2 8.8l-3.9 3.9M12.7 35.3l-3.9 3.9"/></svg>'''
+gear = '''<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.25a3.75 3.75 0 1 0 0 7.5 3.75 3.75 0 0 0 0-7.5Z"/><path d="m19.4 15 .05.04a1.8 1.8 0 0 1-2.55 2.55l-.04-.05a1.8 1.8 0 0 0-3.06 1.27v.14a1.8 1.8 0 0 1-3.6 0v-.07a1.8 1.8 0 0 0-3.06-1.27l-.05.05a1.8 1.8 0 1 1-2.55-2.55l.05-.04a1.8 1.8 0 0 0-1.27-3.06H3.2a1.8 1.8 0 0 1 0-3.6h.07a1.8 1.8 0 0 0 1.27-3.06l-.05-.05a1.8 1.8 0 1 1 2.55-2.55l.04.05a1.8 1.8 0 0 0 3.06-1.27V1.3a1.8 1.8 0 0 1 3.6 0v.07a1.8 1.8 0 0 0 3.06 1.27l.05-.05a1.8 1.8 0 1 1 2.55 2.55l-.05.04a1.8 1.8 0 0 0 1.27 3.06h.14a1.8 1.8 0 0 1 0 3.6h-.07A1.8 1.8 0 0 0 19.4 15Z"/></svg>'''
 pattern = r'(<button class="iconbtn home-settings"[^>]*>).*?(</button>)'
 s, n = re.subn(pattern, lambda m: m.group(1) + gear + m.group(2), s, count=1, flags=re.S)
 if n != 1:
@@ -33,6 +33,9 @@ replacement = "function goBack(){if(pageHistory.length){const target=pageHistory
 s, n = re.subn(pattern, replacement, s, count=1, flags=re.S)
 if n != 1:
     raise SystemExit('Could not safely replace goBack/goHome navigation block')
+
+# Pin the two home-header controls to opposite edges so they can never sit beside each other.
+s = s.replace('</style>', '.top{position:relative!important;display:block!important;min-height:46px!important}.top .brand{position:absolute!important;left:0!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important;text-align:left!important;direction:rtl!important}.top .home-settings{position:absolute!important;right:0!important;left:auto!important;top:50%!important;transform:translateY(-50%)!important;margin:0!important;width:42px!important;height:42px!important;display:grid!important;place-items:center!important}.top .home-settings svg{display:block!important;width:28px!important;height:28px!important;fill:none!important;stroke:var(--green)!important;stroke-width:1.9!important;stroke-linecap:round!important;stroke-linejoin:round!important}'+ '</style>');
 index.write_text(s, encoding='utf-8')
 
 # Keep the admin overlay synchronized and prevent it from adding a false history step.
