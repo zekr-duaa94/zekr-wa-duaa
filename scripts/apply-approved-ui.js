@@ -78,6 +78,8 @@ s = s.replace("عدد التسبيحات</div>'+(tasbihGoal?", "عدد التس�
 s = s.replace("tasbihCount++;persist();const count=document.getElementById('count');", "tasbihCount++;tasbihTotalCount++;persist();const total=document.getElementById('tasbihTotalCount');if(total)total.textContent=tasbihTotalCount.toLocaleString('en-US');const count=document.getElementById('count');");
 s = s.replace('</style>', '.tasbih-total{text-align:center;color:#756F64;font-size:13px;margin:4px 0 10px}.tasbih-total strong{color:#315B45;font-size:16px}'+ '</style>');
 s = s.replace('>رفيقك اليومي<', '>رَفِيقُكَ الْيَوْمِيُّ<');
+s = s.replace("'<div class=\\"daily-header\\">'+icons[id]+'<div class=\\"daily-title\\">'+p[0]+'</div><div class=\\"daily-subtitle\\">", "'<div class=\\"daily-header\\">'+icons[id]+'<div class=\\"daily-subtitle\\">");
+
 
 fs.writeFileSync(path, s, 'utf8');
 console.log('Applied approved tasbih screen design');
