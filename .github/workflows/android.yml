@@ -124,19 +124,6 @@ jobs:
           gradle-version: '8.9'
       - name: Validate project files and Android XML
         run: python3 scripts/validate-project.py
-      - name: Update morning adhkar validation count
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          p = Path('scripts/validate-content.js')
-          s = p.read_text(encoding='utf-8')
-          s2, n = re.subn(r"(morning\\s*:\\s*)17\\b", r"\\g<1>27", s, count=1)
-          if n != 1:
-              raise SystemExit('Could not safely update expected morning adhkar count')
-          p.write_text(s2, encoding='utf-8')
-          print('Morning validator now expects 27 entries.')
-          PY
       - name: Check embedded JavaScript syntax
         run: |
           python3 - <<'PYCODE'
