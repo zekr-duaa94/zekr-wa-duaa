@@ -28,7 +28,7 @@ const dailyCss = ".daily-header{background:#315B45;color:#FFFEFA;border-radius:1
 if (!s.includes("const p=pages[id]||['',[]];title.textContent='';if(id==='quran')")) throw new Error('Daily page hook not found');
 s = s.replace("const p=pages[id]||['',[]];title.textContent='';if(id==='quran')", "if(['morning','evening','sleep','wake'].includes(id)){title.textContent='';content.innerHTML=dailyDhikrHTML(id);return;}const p=pages[id]||['',[]];title.textContent='';if(id==='quran')");
 s = s.replace('function openPage(id){', dailyRenderer+'\nfunction openPage(id){');
-const shareHelpers = `const APP_DOWNLOAD_URL='';function dhikrShareText(text){return text+'\\n\\nمن تطبيق ذِكْر وَدُعَاء 🌿\\nرابط تحميل التطبيق:\\n'+(APP_DOWNLOAD_URL||'سيُضاف رابط التحميل عند الإطلاق')}function openDhikrShare(text){const old=document.getElementById('dhikrShareDialog');if(old)old.remove();const overlay=document.createElement('div');overlay.id='dhikrShareDialog';overlay.className='dhikr-share-overlay';const panel=document.createElement('div');panel.className='dhikr-share-panel';const heading=document.createElement('div');heading.className='dhikr-share-title';heading.textContent='مشاركة الذكر';const share=document.createElement('button');share.className='dhikr-share-option';share.textContent='مشاركة';const copy=document.createElement('button');copy.className='dhikr-share-option';copy.textContent='نسخ الذكر';const cancel=document.createElement('button');cancel.className='dhikr-share-cancel';cancel.textContent='إلغاء';const close=()=>overlay.remove();share.onclick=async()=>{const payload=dhikrShareText(text);try{if(navigator.share){await navigator.share({text:payload});close()}else{await copyDhikrText(payload);close();showFavoriteMessage('تم نسخ الذكر؛ يمكنك لصقه للمشاركة')}}catch(e){if(e&&e.name!=='AbortError')showFavoriteMessage('تعذرت المشاركة؛ يمكنك نسخ الذكر')}};copy.onclick=async()=>{await copyDhikrText(dhikrShareText(text));close();showFavoriteMessage('تم نسخ الذكر مع رابط التطبيق')};cancel.onclick=close;overlay.onclick=e=>{if(e.target===overlay)close()};panel.append(heading,share,copy,cancel);overlay.appendChild(panel);document.body.appendChild(overlay)}async function copyDhikrText(value){try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(value);return}}catch(e){}const area=document.createElement('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('Clipboard copy failed')}`;
+const shareHelpers = `const APP_DOWNLOAD_URL='';function dhikrShareText(text){return text+'\\n\\nمن تطبيق ذِكْر وَدُعَاء 🌿\\nرابط تحميل التطبيق:\\n'+(APP_DOWNLOAD_URL||'سيُضاف رابط التحميل عند الإطلاق')}function openDhikrShare(text){const old=document.getElementById('dhikrShareDialog');if(old)old.remove();const overlay=document.createElement('div');overlay.id='dhikrShareDialog';overlay.className='dhikr-share-overlay';const panel=document.createElement('div');panel.className='dhikr-share-panel';const heading=document.createElement('div');heading.className='dhikr-share-title';heading.textContent='مشاركة الذكر';const share=document.createElement('button');share.className='dhikr-share-option';share.textContent='مشاركة';const copy=document.createElement('button');copy.className='dhikr-share-option';copy.textContent='نسخ الذكر';const cancel=document.createElement('button');cancel.className='dhikr-share-cancel';cancel.textContent='إلغاء';const close=()=>overlay.remove();share.onclick=async()=>{const payload=dhikrShareText(text);try{if(window.AndroidApp&&AndroidApp.shareText){AndroidApp.shareText(payload);close()}else if(navigator.share){await navigator.share({text:payload});close()}else{showFavoriteMessage('المشاركة غير متاحة على هذا الجهاز؛ استخدمي نسخ الذكر')}}catch(e){if(e&&e.name!=='AbortError')showFavoriteMessage('تعذرت المشاركة')}};copy.onclick=async()=>{await copyDhikrText(dhikrShareText(text));close();showFavoriteMessage('تم النسخ')};cancel.onclick=close;overlay.onclick=e=>{if(e.target===overlay)close()};panel.append(heading,share,copy,cancel);overlay.appendChild(panel);document.body.appendChild(overlay)}async function copyDhikrText(value){try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(value);return}}catch(e){}const area=document.createElement('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.appendChild(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('Clipboard copy failed')}`;
 s = s.replace('function openPage(id){', shareHelpers+'\nfunction openPage(id){');
 s = s.replace('</style>', dailyCss+'</style>');
 const incrementStart = s.indexOf('function incrementDhikr(id,i,target){');
@@ -83,6 +83,23 @@ s = s.replace("tasbihCount++;persist();const count=document.getElementById('coun
 s = s.replace('</style>', '.tasbih-total{text-align:center;color:#756F64;font-size:13px;margin:4px 0 10px}.tasbih-total strong{color:#315B45;font-size:16px}'+ '</style>');
 s = s.replace('>رفيقك اليومي<', '>رَفِيقُكَ الْيَوْمِيُّ<');
 
+
+const javaPath = 'app/src/main/java/com/dhikr/waduaa/MainActivity.java';
+let java = fs.readFileSync(javaPath, 'utf8');
+const javaAnchor = '        @JavascriptInterface public boolean hasOverlayPermission() {';
+const javaBridge = `        @JavascriptInterface public void shareText(String text) {
+            if (text == null || text.trim().isEmpty()) return;
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("text/plain");
+            send.putExtra(Intent.EXTRA_TEXT, text);
+            runOnUiThread(() -> startActivity(Intent.createChooser(send, "مشاركة الذكر")));
+        }
+`;
+if (!java.includes('public void shareText(String text)')) {
+  if (!java.includes(javaAnchor)) throw new Error('Android share bridge insertion point not found');
+  java = java.replace(javaAnchor, javaBridge + javaAnchor);
+  fs.writeFileSync(javaPath, java, 'utf8');
+}
 
 fs.writeFileSync(path, s, 'utf8');
 console.log('Applied approved tasbih screen design');
