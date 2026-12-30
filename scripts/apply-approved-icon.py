@@ -26,14 +26,17 @@ difference = ImageChops.difference(artwork, white).convert("L")
 bounds = difference.point(lambda value: 255 if value > 28 else 0).getbbox()
 if bounds:
     artwork = artwork.crop(bounds)
+inset = max(2, round(min(artwork.size) * 0.035))
+if artwork.width > inset * 2 and artwork.height > inset * 2:
+    artwork = artwork.crop((inset, inset, artwork.width - inset, artwork.height - inset))
 side = min(artwork.size)
 left = (artwork.width - side) // 2
 top = (artwork.height - side) // 2
 artwork = artwork.crop((left, top, left + side, top + side)).resize((512, 512), Image.Resampling.LANCZOS)
 round_mask = Image.new("L", (512, 512), 0)
 ImageDraw.Draw(round_mask).rounded_rectangle((0, 0, 511, 511), radius=92, fill=255)
-launcher = Image.new("RGB", (512, 512), (13, 55, 30))
-launcher.paste(artwork, mask=round_mask)
+launcher = Image.new("RGBA", (512, 512), (13, 55, 30, 0))
+launcher.paste(artwork.convert("RGBA"), (0, 0), mask=round_mask)
 artwork = launcher
 artwork = ImageEnhance.Color(artwork).enhance(0.90)
 artwork = ImageEnhance.Contrast(artwork).enhance(1.035)
@@ -76,9 +79,9 @@ except OSError:
     subtitle_font = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 34)
 draw.text((360, 205), "ذِكْر وَدُعَاء", font=title_font, fill="#F4D99A", anchor="mm", direction="rtl", language="ar", stroke_width=1, stroke_fill="#9C783A")
 # center the icon without its outer white presentation background
-splash_icon = Image.open(icon_path).convert("RGB")
+splash_icon = Image.open(icon_path).convert("RGBA")
 splash_icon = splash_icon.resize((475, 475), Image.Resampling.LANCZOS)
-splash.paste(splash_icon, ((720-splash_icon.width)//2, 475))
+splash.paste(splash_icon, ((720-splash_icon.width)//2, 475), splash_icon.getchannel("A"))
 draw = ImageDraw.Draw(splash)
 draw.line((170, 1125, 550, 1125), fill="#D8B56B", width=2)
 draw.text((360, 1220), "رَفِيقُكَ الْيَوْمِيُّ", font=subtitle_font, fill="#F4D99A", anchor="mm", direction="rtl", language="ar")
