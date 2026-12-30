@@ -99,6 +99,12 @@ if old_branch not in s:
     raise SystemExit("Could not find the adhkar page route")
 s = s.replace(old_branch, new_branch, 1)
 
+# The home-only general settings gear must not remain visible above the adhkar page.
+old_top_rule = ".top{position:relative!important;display:block!important;min-height:46px!important}"
+if old_top_rule not in s:
+    raise SystemExit("Could not find the forced top-header visibility rule")
+s = s.replace(old_top_rule, ".top{position:relative!important;min-height:46px!important}", 1)
+
 # Ensure leaving an adhkar page also clears its temporary page tint.
 s = s.replace("function goHome(){document.querySelector('.top').style.display='';", "function goHome(){document.body.style.backgroundColor='';document.querySelector('.top').style.display='';", 1)
 
