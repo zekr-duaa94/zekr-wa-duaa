@@ -8,6 +8,7 @@ ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
 ROOT = Path("app/src/main")
 encoded_path = Path("scripts/approved-icon.jpg.b64")
 encoded = encoded_path.read_text(encoding="ascii").strip()
+encoded += "=" * (-len(encoded) % 4)
 source_bytes = base64.b64decode(encoded, validate=True)
 if not source_bytes.startswith(bytes.fromhex("FFD8FF")):
     raise SystemExit("Approved icon payload is not a valid JPEG")
