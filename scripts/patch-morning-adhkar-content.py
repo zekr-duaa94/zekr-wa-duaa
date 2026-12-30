@@ -42,7 +42,7 @@ block = " morning:['أذكار الصباح',[" + ",\n ".join(json.dumps(x, ensu
 s = s[:start] + block + s[end:]
 # Route all morning counter targets through the shared repeat helper.
 # Teach the morning counter renderer about the chosen ten-count entries.
-s = s.replace("n==='مائة مرة'?100:n==='عشر مرات'?10:n==='ثلاث وثلاثون مرة'?", "n==='مائة مرة'?100:n==='عشر مرات'?10:n==='ثلاث وثلاثون مرة'?")
+s = s.replace("n==='مائة مرة'?100:n==='ثلاث وثلاثون مرة'?", "n==='مائة مرة'?100:n==='عشر مرات'?10:n==='ثلاث وثلاثون مرة'?")
 s = s.replace("x[2]==='مائة مرة'?100", "x[2]==='مائة مرة'?100:x[2]==='عشر مرات'?10")
 if len(items) != 27 or items[-1][0] != "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ" or items[16][2] != "مرة واحدة":
     raise SystemExit("Morning adhkar content validation failed")
@@ -56,4 +56,6 @@ if validator.exists():
     if replacements != 1:
         raise SystemExit("Could not update the morning entry count in the content validator")
     validator.write_text(updated_validation_source, encoding="utf-8")
+if "n==='عشر مرات'?10" not in s or "x[2]==='عشر مرات'?10" not in s:
+    raise SystemExit("Ten-count counter support was not inserted")
 print("Installed 27 approved morning adhkar in the agreed order; ten-count counters enabled.")
