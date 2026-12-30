@@ -93,7 +93,7 @@ new_init = "const title=document.getElementById('pageTitle'),content=document.ge
 if old_init not in s:
     raise SystemExit("Could not find openPage header initialization")
 s = s.replace(old_init, new_init, 1)
-old_branch = "if(['morning','evening','sleep','wake'].includes(id)){title.textContent=pageTitles[id]||(pages[id]&&pages[id][0])||'';content.innerHTML=dailyDhikrHTML(id);applySectionPreview(id,sectionViewCurrent(id));return;}"
+old_branch = "if(['morning','evening','sleep','wake'].includes(id)){title.textContent=pageTitles[id]||(pages[id]&&pages[id][0])||'';content.innerHTML=dailyDhikrHTML(id);return;}"
 new_branch = "if(['morning','evening','sleep','wake'].includes(id)){title.textContent='';if(sectionSettingsButton)sectionSettingsButton.style.display='grid';if(pageHead)pageHead.classList.add('adhkar-pagehead');content.innerHTML=dailyDhikrHTML(id);applySectionPreview(id,sectionViewCurrent(id));return;}"
 if old_branch not in s:
     raise SystemExit("Could not find the adhkar page route")
@@ -104,7 +104,7 @@ s = s.replace("function goHome(){document.querySelector('.top').style.display=''
 
 # Correct completion state classes, so the beige button becomes pale green only when completed.
 s = s.replace("'<button class=\"daily-complete\" id=\"complete-'+id+'-'+i+'\" onclick=", "'<button class=\"daily-complete '+(done?'is-complete':'')+'\" id=\"complete-'+id+'-'+i+'\" onclick=", 1)
-s = s.replace("complete.style.background=n>=target?'#DCEBDD':'#E9DFC9';", "complete.classList.toggle('is-complete',n>=target);", 1)
+s = s.replace("complete.style.background=n>=target?'#EEF1E9':'#F3EBDD';", "complete.classList.toggle('is-complete',n>=target);", 1)
 
 css = r"""
 .pagehead.adhkar-pagehead{direction:ltr;justify-content:space-between;margin:0 0 8px;min-height:40px}
