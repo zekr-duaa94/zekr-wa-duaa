@@ -80,6 +80,9 @@ jobs:
       - name: Apply approved follow-up refinements
         run: python3 scripts/patch-approved-followups.py
 
+      - name: Apply approved morning adhkar card and settings design
+        run: python3 scripts/patch-morning-adhkar-settings.py
+
       - name: Apply daily wird tashkeel and readability
         run: python3 scripts/patch-launch-and-daily-wird.py
 
