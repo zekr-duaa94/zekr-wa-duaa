@@ -41,8 +41,8 @@ import json
 block = " morning:['أذكار الصباح',[" + ",\n ".join(json.dumps(x, ensure_ascii=False) for x in items) + "]], "
 s = s[:start] + block + s[end:]
 # Route all morning counter targets through the shared repeat helper.
-s = re.sub(r"let target=x\\[2\\].*?;", "let target=repeat(x[2]);", s, count=1)
-s = re.sub(r"const t=x\\[2\\].*?;", "const t=repeat(x[2]);", s, count=1)
+s = re.sub(r"let target=x\[2\].*?;", "let target=repeat(x[2]);", s, count=1)
+s = re.sub(r"const t=x\[2\].*?;", "const t=repeat(x[2]);", s, count=1)
 # Teach the morning counter renderer about the chosen ten-count entries.
 s = s.replace("n==='مائة مرة'?100:n==='عشر مرات'?10:n==='ثلاث وثلاثون مرة'?", "n==='مائة مرة'?100:n==='عشر مرات'?10:n==='ثلاث وثلاثون مرة'?")
 s = s.replace("x[2]==='مائة مرة'?100:x[2]==='ثلاث وثلاثون مرة'?", "x[2]==='مائة مرة'?100:x[2]==='عشر مرات'?10:x[2]==='ثلاث وثلاثون مرة'?")
