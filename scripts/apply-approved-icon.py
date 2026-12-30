@@ -17,8 +17,24 @@ if len(source_bytes) < 5000:
 
 # Preserve the approved artwork. Calm the green slightly, remove the added
 # center glow completely, and improve edge clarity without changing layout.
+from PIL import ImageChops, ImageDraw
 with Image.open(BytesIO(source_bytes)) as source:
     artwork = source.convert("RGB")
+# Trim the white presentation margin so the launcher artwork itself is the icon.
+white = Image.new("RGB", artwork.size, (255, 255, 255))
+difference = ImageChops.difference(artwork, white).convert("L")
+bounds = difference.point(lambda value: 255 if value > 28 else 0).getbbox()
+if bounds:
+    artwork = artwork.crop(bounds)
+side = min(artwork.size)
+left = (artwork.width - side) // 2
+top = (artwork.height - side) // 2
+artwork = artwork.crop((left, top, left + side, top + side)).resize((512, 512), Image.Resampling.LANCZOS)
+round_mask = Image.new("L", (512, 512), 0)
+ImageDraw.Draw(round_mask).rounded_rectangle((0, 0, 511, 511), radius=92, fill=255)
+launcher = Image.new("RGB", (512, 512), (13, 55, 30))
+launcher.paste(artwork, mask=round_mask)
+artwork = launcher
 artwork = ImageEnhance.Color(artwork).enhance(0.90)
 artwork = ImageEnhance.Contrast(artwork).enhance(1.035)
 artwork = ImageEnhance.Brightness(artwork).enhance(0.995)
