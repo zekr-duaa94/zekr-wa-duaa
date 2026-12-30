@@ -57,7 +57,7 @@ elif new_texts not in html:
     raise SystemExit("Could not locate the exact daily wird text list for tashkeel update")
 
 # Make the four requested labels easier to read while keeping the existing cards and palette.
-readability = '.dw-notice-link{font-size:18px!important;font-weight:900!important}.dw-notice-link span{font-size:17px!important;font-weight:900!important}.dw-head-sub{font-size:17px!important;font-weight:900!important;line-height:1.7!important}.dw-stat span{font-size:14px!important;font-weight:900!important;line-height:1.7!important}'
+readability = '.dw-notice-link{font-size:18px!important;font-weight:900!important}.dw-notice-link span{font-size:17px!important;font-weight:900!important}.dw-head-sub{font-size:18px!important;font-weight:900!important;line-height:1.8!important;margin-bottom:3px!important}.dw-progress{margin:11px 0 0!important}.dw-progress-label{display:block!important;text-align:center!important;margin-top:9px!important;padding:2px 0 4px!important;font-size:15px!important;font-weight:900!important;line-height:1.8!important;color:#F4D99A!important}.dw-stat span{font-size:14px!important;font-weight:900!important;line-height:1.7!important}'
 if readability not in html:
     if "</style>" not in html:
         raise SystemExit("Could not locate the page stylesheet")
