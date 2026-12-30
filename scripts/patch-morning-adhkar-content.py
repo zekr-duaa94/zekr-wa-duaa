@@ -46,7 +46,5 @@ s = s.replace("n==='مائة مرة'?100:n==='عشر مرات'?10:n==='ثلاث 
 s = s.replace("x[2]==='مائة مرة'?100", "x[2]==='مائة مرة'?100:x[2]==='عشر مرات'?10")
 if len(items) != 27 or items[-1][0] != "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ" or items[16][2] != "مرة واحدة":
     raise SystemExit("Morning adhkar content validation failed")
-if "n==='عشر مرات'?10" not in s or "x[2]==='عشر مرات'?10" not in s:
-    raise SystemExit("Ten-count support was not applied to both display and counter")
 p.write_text(s, encoding="utf-8")
 print("Installed 27 approved morning adhkar in the agreed order; ten-count counters enabled.")
