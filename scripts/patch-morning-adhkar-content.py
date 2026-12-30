@@ -52,7 +52,7 @@ p.write_text(s, encoding="utf-8")
 validator = Path("scripts/validate-content.js")
 if validator.exists():
     validation_source = validator.read_text(encoding="utf-8")
-    updated_validation_source, replacements = re.subn(r"(morning\\s*:\\s*)17\\b", r"\\g<1>27", validation_source, count=1)
+    updated_validation_source, replacements = re.subn(r"(morning\s*:\s*)17\b", r"\g<1>27", validation_source, count=1)
     if replacements != 1:
         raise SystemExit("Could not update the morning entry count in the content validator")
     validator.write_text(updated_validation_source, encoding="utf-8")
