@@ -12,11 +12,11 @@ if start < 0 or end < 0 or end <= start:
 helpers = r"""var adhkarViewDraft=null;
 var adhkarViewColors={
  green:{bg:'#F3EBDD',card:'#FFFEFA',border:'#D8C39B',text:'#315B45',accent:'#315B45'},
- purple:{bg:'#F2EDF7',card:'#FBF9FD',border:'#C9B8D9',text:'#59466F',accent:'#6C5685'},
- pink:{bg:'#F8EEF0',card:'#FFFAFB',border:'#DABCC5',text:'#754B5A',accent:'#936272'},
- blue:{bg:'#EDF3F8',card:'#FAFCFE',border:'#B7C9D8',text:'#36566F',accent:'#4C6F8B'},
- gold:{bg:'#F5F0E3',card:'#FFFCF5',border:'#D8C39B',text:'#75613A',accent:'#917544'},
- olive:{bg:'#F0F1E6',card:'#FBFCF5',border:'#C3C6A4',text:'#59603D',accent:'#70794B'}
+ purple:{bg:'#F2EDF7',card:'#FBF9FD',border:'#C9B8D9',text:'#59466F',accent:'#57406F'},
+ pink:{bg:'#F8EEF0',card:'#FFFAFB',border:'#DABCC5',text:'#754B5A',accent:'#7B4657'},
+ blue:{bg:'#EDF3F8',card:'#FAFCFE',border:'#B7C9D8',text:'#36566F',accent:'#35536F'},
+ gold:{bg:'#F5F0E3',card:'#FFFCF5',border:'#D8C39B',text:'#75613A',accent:'#765B2F'},
+ olive:{bg:'#F0F1E6',card:'#FBFCF5',border:'#C3C6A4',text:'#59603D',accent:'#59612F'}
 };
 function sectionViewHTML(id){return ''}
 function sectionViewCurrent(id){return Object.assign({color:'green',size:19,weight:'normal'},adhkarViewPrefs[id]||{})}
@@ -30,7 +30,8 @@ function applySectionPreview(id,pref){
  root.style.setProperty('--section-text',t.text);
  root.style.setProperty('--section-accent',t.accent);
  root.style.setProperty('--section-size',(pref.size||19)+'px');
- root.style.setProperty('--section-weight',pref.weight==='bold'?'800':'600');
+ root.style.setProperty('--section-weight',pref.weight==='bold'?'900':'600');
+  root.style.setProperty('--section-stroke',pref.weight==='bold'?'0.45px':'0px');
  document.body.style.backgroundColor=t.bg;
  var sub=document.getElementById('subpage');
  if(sub)sub.style.backgroundColor=t.bg;
@@ -113,16 +114,16 @@ s = s.replace("'<button class=\"daily-complete\" id=\"complete-'+id+'-'+i+'\" on
 s = s.replace("complete.style.background=n>=target?'#EEF1E9':'#F3EBDD';", "complete.classList.toggle('is-complete',n>=target);", 1)
 
 css = r"""
-.pagehead.adhkar-pagehead{direction:ltr;justify-content:space-between;margin:0 0 8px;min-height:40px}
+.pagehead.adhkar-pagehead{direction:rtl;justify-content:space-between;margin:0 0 8px;min-height:40px}
 .pagehead.adhkar-pagehead h2{display:none}
 .adhkar-settings-button{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#FFFEFA;border:1px solid #D8C39B;color:#315B45;padding:6px}
 .adhkar-settings-button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .daily-wird-wrap{direction:rtl;background:var(--section-page-bg,#F3EBDD)!important;color:var(--section-text,#315B45)!important;padding:0 8px 16px!important;border-radius:15px}
 .daily-header{background:var(--section-accent,#315B45)!important;color:#FFFEFA!important;margin:0 0 13px!important;border:1px solid var(--section-border,#D8C39B)!important}
-.daily-header .daily-title{color:#FFFEFA!important;font-size:21px!important}
-.daily-header .daily-subtitle{color:#F4D99A!important;font-size:15px!important;font-weight:700!important}
+.daily-header .daily-title{color:#FFFEFA!important;font-size:25px!important;font-weight:900!important;line-height:1.55!important}
+.daily-header .daily-subtitle{color:#F4D99A!important;font-size:18px!important;font-weight:800!important;line-height:1.6!important}
 .daily-wird-wrap .daily-card{background:var(--section-card-bg,#FFFEFA)!important;border:2px solid var(--section-border,#D8C39B)!important}
-.daily-wird-wrap .daily-card .dhikr{color:var(--section-text,#315B45)!important;font-size:var(--section-size,19px)!important;font-weight:var(--section-weight,600)!important;line-height:2}
+.daily-wird-wrap .daily-card .dhikr{color:var(--section-text,#315B45)!important;font-size:var(--section-size,19px)!important;font-weight:var(--section-weight,600)!important;-webkit-text-stroke:var(--section-stroke,0px);line-height:2}
 .daily-wird-wrap .daily-card .source{color:var(--section-text,#315B45)!important}
 .daily-wird-wrap .daily-counter{background:var(--section-accent,#315B45)!important;color:#FFFEFA!important;font-weight:800!important;letter-spacing:.4px;word-spacing:2px}
 .daily-wird-wrap .daily-heart{color:var(--section-text,#315B45)!important;font-size:27px!important}
@@ -147,7 +148,7 @@ css = r"""
 .section-apply{width:100%;margin-top:9px;background:#315B45;color:#F3EBDD;border:0;border-radius:10px;padding:10px;font-weight:800}
 @media(max-width:390px){.section-settings-panel{max-height:52vh;padding:10px}.section-size-controls{gap:4px}.section-size-controls strong{min-width:94px;font-size:14px}.section-colors-grid{gap:3px}.section-color-choice small{font-size:8px}}
 """
-css = css.replace("@media(max-width:390px)", ".daily-modal{position:fixed;inset:0;background:transparent!important;z-index:10000;display:flex;align-items:flex-end;justify-content:center;padding:16px;pointer-events:none}.daily-modal.hidden{display:none}.daily-modal-card{pointer-events:auto;width:min(100%,320px);padding:14px 16px;margin:0 0 12px;background:#FFFEFA;color:#315B45;border:1.5px solid #D8C39B;border-radius:16px;box-shadow:0 5px 22px rgba(49,91,69,.16);line-height:1.8}.daily-modal-title{font-size:19px;font-weight:800;margin-bottom:3px}.daily-modal-card p{font-size:14px;line-height:1.8;margin:5px 0 10px}.daily-modal-card button{background:#315B45;color:#FFFEFA;border:0;border-radius:9px;padding:7px 22px;font-weight:700}@media(max-width:390px)", 1)
+css = css.replace("@media(max-width:390px)", ".daily-card-actions{direction:rtl!important}.daily-wird-wrap .daily-heart{width:38px!important;height:38px!important;display:grid!important;place-items:center!important;padding:4px!important;border:0!important;background:transparent!important;color:#315B45!important}.daily-wird-wrap .daily-heart svg{display:block!important;width:27px!important;height:27px!important;fill:currentColor!important;stroke:currentColor!important;stroke-width:.7!important;stroke-linejoin:round!important}.daily-wird-wrap .daily-heart.is-favorite{color:#B58A32!important}.daily-wird-wrap .daily-card .dhikr{-webkit-text-stroke:var(--section-stroke,0px)}" + "@media(max-width:390px)", ".daily-modal{position:fixed;inset:0;background:transparent!important;z-index:10000;display:flex;align-items:flex-end;justify-content:center;padding:16px;pointer-events:none}.daily-modal.hidden{display:none}.daily-modal-card{pointer-events:auto;width:min(100%,320px);padding:14px 16px;margin:0 0 12px;background:#FFFEFA;color:#315B45;border:1.5px solid #D8C39B;border-radius:16px;box-shadow:0 5px 22px rgba(49,91,69,.16);line-height:1.8}.daily-modal-title{font-size:19px;font-weight:800;margin-bottom:3px}.daily-modal-card p{font-size:14px;line-height:1.8;margin:5px 0 10px}.daily-modal-card button{background:#315B45;color:#FFFEFA;border:0;border-radius:9px;padding:7px 22px;font-weight:700}@media(max-width:390px)", 1)
 if "</style>" not in s:
     raise SystemExit("Missing style close tag")
 s = s.replace("</style>", css + "\n</style>", 1)
