@@ -60,7 +60,7 @@ except OSError:
 draw.text((360, 205), "ذِكْر وَدُعَاء", font=title_font, fill="#F4D99A", anchor="mm", direction="rtl", language="ar", stroke_width=1, stroke_fill="#9C783A")
 # center the icon without its outer white presentation background
 splash_icon = Image.open(icon_path).convert("RGB")
-splash_icon.thumbnail((475, 475), Image.Resampling.LANCZOS)
+splash_icon = splash_icon.resize((475, 475), Image.Resampling.LANCZOS)
 splash.paste(splash_icon, ((720-splash_icon.width)//2, 475))
 draw = ImageDraw.Draw(splash)
 draw.line((170, 1125, 550, 1125), fill="#D8B56B", width=2)
