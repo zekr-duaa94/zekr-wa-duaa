@@ -1,15 +1,10 @@
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
-import shutil
 
 ROOT = Path("app/src/main")
 assets = ROOT / "assets"
 html_path = assets / "index.html"
-icon_path = ROOT / "res" / "drawable-nodpi" / "dhikr_app_icon.png"
-splash_path = ROOT / "res" / "drawable-nodpi" / "dhikr_splash.png"
-
-if not html_path.exists() or not icon_path.exists():
-    raise SystemExit("Required app HTML or approved launcher icon is missing")
+if not html_path.exists():
+    raise SystemExit("Required app HTML is missing")
 
 html = html_path.read_text(encoding="utf-8")
 
