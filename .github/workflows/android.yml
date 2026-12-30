@@ -58,10 +58,6 @@ jobs:
         run: |
           node --check scripts/apply-daily-wird.js
           node scripts/apply-daily-wird.js
-      - name: Prepare subtle icon lighting adjustment
-        run: python3 -m pip install --quiet pillow
-      - name: Integrate approved launcher icon and splash screen
-        run: python3 scripts/apply-approved-icon.py
       - name: Install offline content manager
         run: |
           test -f app/src/main/assets/admin.js
@@ -84,7 +80,7 @@ jobs:
       - name: Apply approved follow-up refinements
         run: python3 scripts/patch-approved-followups.py
 
-      - name: Apply timed splash, tashkeel, and daily wird readability
+      - name: Apply daily wird tashkeel and readability
         run: python3 scripts/patch-launch-and-daily-wird.py
 
       - name: Export restored app source for implementation review
