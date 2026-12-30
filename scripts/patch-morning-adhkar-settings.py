@@ -112,6 +112,8 @@ s = s.replace("function goHome(){document.querySelector('.top').style.display=''
 s = s.replace("'<button class=\"daily-complete\" id=\"complete-'+id+'-'+i+'\" onclick=", "'<button class=\"daily-complete '+(done?'is-complete':'')+'\" id=\"complete-'+id+'-'+i+'\" onclick=", 1)
 s = s.replace("complete.style.background=n>=target?'#EEF1E9':'#F3EBDD';", "complete.classList.toggle('is-complete',n>=target);", 1)
 
+css = css.replace("@media(max-width:390px)", ".daily-modal{position:fixed;inset:0;background:transparent!important;z-index:10000;display:flex;align-items:flex-end;justify-content:center;padding:16px;pointer-events:none}.daily-modal.hidden{display:none}.daily-modal-card{pointer-events:auto;width:min(100%,320px);padding:14px 16px;margin:0 0 12px;background:#FFFEFA;color:#315B45;border:1.5px solid #D8C39B;border-radius:16px;box-shadow:0 5px 22px rgba(49,91,69,.16);line-height:1.8}.daily-modal-title{font-size:19px;font-weight:800;margin-bottom:3px}.daily-modal-card p{font-size:14px;line-height:1.8;margin:5px 0 10px}.daily-modal-card button{background:#315B45;color:#FFFEFA;border:0;border-radius:9px;padding:7px 22px;font-weight:700}@media(max-width:390px)", 1)
+
 css = r"""
 .pagehead.adhkar-pagehead{direction:ltr;justify-content:space-between;margin:0 0 8px;min-height:40px}
 .pagehead.adhkar-pagehead h2{display:none}
