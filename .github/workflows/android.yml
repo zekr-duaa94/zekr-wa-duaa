@@ -84,6 +84,9 @@ jobs:
       - name: Apply approved follow-up refinements
         run: python3 scripts/patch-approved-followups.py
 
+      - name: Apply timed splash, tashkeel, and daily wird readability
+        run: python3 scripts/patch-launch-and-daily-wird.py
+
       - name: Export restored app source for implementation review
         run: |
           mkdir -p source-review
