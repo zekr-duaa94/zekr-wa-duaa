@@ -47,4 +47,13 @@ s = s.replace("x[2]==='مائة مرة'?100", "x[2]==='مائة مرة'?100:x[2]
 if len(items) != 27 or items[-1][0] != "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ" or items[16][2] != "مرة واحدة":
     raise SystemExit("Morning adhkar content validation failed")
 p.write_text(s, encoding="utf-8")
+
+# The bundled content validator originally expected the old 17-item morning list.
+validator = Path("scripts/validate-content.js")
+if validator.exists():
+    validation_source = validator.read_text(encoding="utf-8")
+    updated_validation_source, replacements = re.subn(r"(morning\\s*:\\s*)17\\b", r"\\g<1>27", validation_source, count=1)
+    if replacements != 1:
+        raise SystemExit("Could not update the morning entry count in the content validator")
+    validator.write_text(updated_validation_source, encoding="utf-8")
 print("Installed 27 approved morning adhkar in the agreed order; ten-count counters enabled.")
