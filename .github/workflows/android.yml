@@ -10,6 +10,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: Restore Android project source
         run: cat source.part* | base64 -d | tar -xz -C .
+      - name: Apply approved launcher icon and Arabic app label
+        run: python3 scripts/apply-approved-icon.py
       - name: Apply floating reminder behavior updates
         run: python3 scripts/patch-floating-reminder.py
       - name: Inspect Android bridge and reminder implementation
