@@ -8,6 +8,7 @@ target_dir.mkdir(parents=True, exist_ok=True)
 (target_dir / "ic_launcher.png").write_bytes(source_icon.read_bytes())
 
 manifest = root / "AndroidManifest.xml"
+ET.register_namespace("android", "http://schemas.android.com/apk/res/android")
 tree = ET.parse(manifest)
 app = tree.getroot().find("application")
 ns = "{http://schemas.android.com/apk/res/android}"
