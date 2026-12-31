@@ -54,7 +54,7 @@ if "n==='عشر مرات'?10" not in s or "x[2]==='عشر مرات'?10" not in s
 validator = Path("scripts/validate-content.js")
 if validator.exists():
     v = validator.read_text(encoding="utf-8")
-    updated, n = re.subn(r"(evening\\s*:\\s*)\\d+\\b", r"\\g<1>28", v, count=1)
+    updated, n = re.subn(r"(evening\s*:\s*)\d+\b", r"\g<1>28", v, count=1)
     if n == 1:
         validator.write_text(updated, encoding="utf-8")
     elif re.search(r"evening", v, re.I) and not re.search(r"28", v):
