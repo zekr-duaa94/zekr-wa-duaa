@@ -89,6 +89,9 @@ jobs:
           python3 scripts/patch-morning-adhkar-content.py
           echo 'Morning adhkar content and counter checks passed with updated morning count validation.'
 
+      - name: Add approved evening adhkar content and counts
+        run: python3 scripts/patch-evening-adhkar-content.py
+
       - name: Apply daily wird tashkeel and readability
         run: python3 scripts/patch-launch-and-daily-wird.py
 
