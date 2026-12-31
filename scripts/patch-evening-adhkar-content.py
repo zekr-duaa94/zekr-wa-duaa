@@ -50,5 +50,15 @@ s = s.replace("n==='مائة مرة'?100:n==='ثلاث وثلاثون مرة'?",
 s = s.replace("x[2]==='مائة مرة'?100", "x[2]==='مائة مرة'?100:x[2]==='عشر مرات'?10")
 if "n==='عشر مرات'?10" not in s or "x[2]==='عشر مرات'?10" not in s:
     raise SystemExit("Ten-count support was not inserted into both counter paths")
+# Keep the bundled content validator in sync with the new evening list size.
+validator = Path("scripts/validate-content.js")
+if validator.exists():
+    v = validator.read_text(encoding="utf-8")
+    updated, n = re.subn(r"(evening\\s*:\\s*)\\d+\\b", r"\\g<1>28", v, count=1)
+    if n == 1:
+        validator.write_text(updated, encoding="utf-8")
+    elif re.search(r"evening", v, re.I) and not re.search(r"28", v):
+        raise SystemExit("Could not safely update the evening count in the content validator")
+
 p.write_text(s, encoding="utf-8")
 print("Installed 28 evening adhkar in the approved order with full text and repeat counts.")
