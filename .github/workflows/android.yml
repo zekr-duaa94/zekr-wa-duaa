@@ -92,6 +92,9 @@ jobs:
       - name: Add approved evening adhkar content and counts
         run: python3 scripts/patch-evening-adhkar-content.py
 
+      - name: Try progressive reading on morning adhkar only
+        run: python3 scripts/patch-morning-progressive-reading.py
+
       - name: Apply daily wird tashkeel and readability
         run: python3 scripts/patch-launch-and-daily-wird.py
 
