@@ -6,7 +6,7 @@ s = p.read_text(encoding="utf-8")
 
 # Fail closed if the expected approved morning-page implementation is not present.
 article_marker = """return '<article class="daily-card"><div class="dhikr">'"""
-toggle_marker = """'+cards+'<div id="dailyDoneModal" """
+toggle_marker = """'+cards+'<div id="""
 if s.count(article_marker) != 1:
     raise SystemExit("Expected exactly one daily adhkar card template; refusing to change unrelated UI")
 if s.count(toggle_marker) != 1:
@@ -34,7 +34,7 @@ s = s.replace(
 )
 s = s.replace(
     toggle_marker,
-    """'+(id==='morning'?morningProgressiveToggleHTML():'')+cards+'<div id="dailyDoneModal" """,
+    """'+(id==='morning'?morningProgressiveToggleHTML():'')+cards+'<div id=""",
     1
 )
 
