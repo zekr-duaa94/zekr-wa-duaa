@@ -6,7 +6,7 @@ s = p.read_text(encoding="utf-8")
 
 # Fail closed if the expected approved morning-page implementation is not present.
 article_marker = """return '<article class="daily-card"><div class="dhikr">'"""
-toggle_marker = """'+cards+'<div id="""
+toggle_marker = """+cards+'"""
 if s.count(article_marker) != 1:
     raise SystemExit("Expected exactly one daily adhkar card template; refusing to change unrelated UI")
 if s.count(toggle_marker) != 1:
@@ -34,7 +34,7 @@ s = s.replace(
 )
 s = s.replace(
     toggle_marker,
-    """'+(id==='morning'?morningProgressiveToggleHTML():'')+cards+'<div id=""",
+    """+(id==='morning'?morningProgressiveToggleHTML():'')+cards+'""",
     1
 )
 
@@ -43,7 +43,7 @@ helpers = r"""
 let morningProgressiveShowCompleted = false;
 function morningProgressiveCompletedCount(){
   return (pages.morning ? pages.morning[1] : []).filter((item,i)=>{
-    const target=item[2]==='ثلاث مرات'?3:item[2]==='سبع مرات'?7:item[2]==='مائة مرة'?100:item[2]==='ثلاث وثلاثون مرة'?33:item[2]==='أربع وثلاثون مرة'?34:1;
+    const target=item[2]==='ثلاث مرات'?3:item[2]==='سبع مرات'?7:item[2]==='مائة مرة'?100:item[2]==='عشر مرات'?10:item[2]==='ثلاث وثلاثون مرة'?33:item[2]==='أربع وثلاثون مرة'?34:1;
     return (((sectionCounts.morning||{})[i]||0)>=target);
   }).length;
 }
