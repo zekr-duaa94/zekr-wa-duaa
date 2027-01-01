@@ -132,5 +132,19 @@ if s.count(open_marker) != 1:
 s = s.replace(open_marker, personal + "\n" + open_marker + "\nif(id==='personalDuas'){title.textContent='';content.innerHTML=personalDuasHTML();return;}", 1)
 s = s.replace("</style>", ".personal-dua-form{padding:16px}.personal-dua-form label{display:block;color:#315B45;font-weight:700;margin-bottom:8px}.personal-dua-form textarea{display:block;width:100%;box-sizing:border-box;min-height:105px;padding:12px;border:1px solid #D8C39B;border-radius:12px;background:#FFFEFA;color:#244832;font:inherit;line-height:1.8;resize:vertical}.personal-dua-actions{display:flex;gap:10px;margin-top:10px}.personal-dua-actions .action{flex:1}.personal-dua-empty{text-align:center;padding:24px 10px}</style>", 1)
 
+required = [
+    "function personalDuasHTML()",
+    "function addPersonalDua()",
+    "function editPersonalDua(index)",
+    "function deletePersonalDua(index)",
+    "function sectionProgressiveToggleHTML(id)",
+    "function toggleSectionCompleted(id)",
+    "section-progressive-hidden{display:none!important}",
+]
+missing = [item for item in required if item not in s]
+if missing:
+    raise SystemExit("Post-patch validation failed: " + ", ".join(missing))
+if "id==='quran'" not in s or "id==='sunnah'" not in s:
+    raise SystemExit("Quran/Sunnah routing unexpectedly changed")
 p.write_text(s, encoding="utf-8")
-print("Added private personal duas and reversible progressive hiding for evening, sleep, and wake-up.")
+print("Added private personal duas and reversible progressive hiding for evening, sleep, and wake-up; post-patch checks passed.")
