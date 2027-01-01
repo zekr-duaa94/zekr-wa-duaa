@@ -17,9 +17,6 @@ if s.count(toggle_old) != 1:
     raise SystemExit("Daily toggle insertion marker missing or ambiguous; no changes applied")
 s = s.replace(toggle_old, toggle_new, 1)
 
-if "sectionProgressiveShowCompleted" in s:
-    raise SystemExit("Section progressive reading already installed; refusing duplicate patch")
-
 helpers = r"""
 /* Reversible progressive reading for evening, sleep, and wake-up only. */
 let sectionProgressiveShowCompleted={evening:false,sleep:false,wake:false};
