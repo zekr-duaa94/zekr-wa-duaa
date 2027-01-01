@@ -95,6 +95,9 @@ jobs:
       - name: Try progressive reading on morning adhkar only
         run: python3 scripts/patch-morning-progressive-reading.py
 
+      - name: Add personal duas and progressive reading to evening, sleep, and wake-up
+        run: python3 scripts/patch-personal-duas-and-progressive-sections.py
+
       - name: Apply daily wird tashkeel and readability
         run: python3 scripts/patch-launch-and-daily-wird.py
 
