@@ -21,7 +21,7 @@ js = r"""
 let morningProgressiveShowCompleted = false;
 const morningProgressiveOriginalIncrement = incrementDhikr;
 function morningProgressiveUpdateToggle(){
-  const cards = Array.from(document.querySelectorAll('.card'));
+  const cards = Array.from(document.querySelectorAll('.daily-card'));
   if (!cards.length) return;
   const completed = cards.filter(card => card.dataset.morningDone === '1').length;
   let toggle = document.getElementById('morningProgressiveToggle');
@@ -33,7 +33,7 @@ function morningProgressiveUpdateToggle(){
     toggle.className = 'morning-progressive-toggle';
     toggle.onclick = function(){
       morningProgressiveShowCompleted = !morningProgressiveShowCompleted;
-      document.querySelectorAll('.card[data-morning-done="1"]').forEach(card => {
+      document.querySelectorAll('.daily-card[data-morning-done="1"]').forEach(card => {
         card.classList.toggle('morning-progressive-hidden', !morningProgressiveShowCompleted);
       });
       morningProgressiveUpdateToggle();
@@ -49,7 +49,7 @@ function incrementDhikr(id,i,target){
   if (id !== 'morning') return;
   const counter = document.getElementById('counter-morning-' + i);
   if (!counter || !String(counter.textContent).includes('مكتمل')) return;
-  const card = counter.closest('.card');
+  const card = counter.closest('.daily-card');
   if (!card || card.dataset.morningDone === '1') return;
   card.dataset.morningDone = '1';
   setTimeout(function(){
